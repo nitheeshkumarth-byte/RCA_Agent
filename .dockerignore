@@ -1,0 +1,11 @@
+**
+!app.py
+!workflow.py
+!sandbox.py
+!sandbox_service.py
+!knowledge.py
+!requirements.txt
+!templates/
+!templates/**
+!static/
+!static/**

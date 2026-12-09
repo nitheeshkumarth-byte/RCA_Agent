@@ -1,0 +1,41 @@
+services:
+  workbench:
+    build: .
+    command: ["python", "-c", "from app import create_app; create_app().run(host='0.0.0.0', port=5080)"]
+    ports: ["127.0.0.1:5080:5080"]
+    environment:
+      - RCA_DB=/state/incidents.sqlite3
+      - RCA_SANDBOX_URL=http://sandbox:8090/run
+      - RCA_WEBHOOK_TOKEN
+    volumes: ["incidents:/state"]
+    networks: [console, worker]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    depends_on:
+      sandbox:
+        condition: service_healthy
+  sandbox:
+    build: .
+    command: ["python", "sandbox_service.py"]
+    environment:
+      RCA_SANDBOX_BIND: 0.0.0.0
+    networks: [worker]
+    read_only: true
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 32
+    mem_limit: 160m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health', timeout=2).close()"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+networks:
+  console:
+  worker:
+    internal: true
+volumes:
+  incidents:

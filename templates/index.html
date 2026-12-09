@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div><h1>Incidents</h1><p>Investigate outages, test changes, and hand off approved remediation.</p></div>
+  <form method="post" action="{{ url_for('demo') }}" class="actions">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="scenario">Demo scenario</label>
+    <select name="scenario" id="scenario">
+      <option value="payment_outage">Payment service outage</option>
+      <option value="missing_evidence">Missing evidence</option>
+    </select>
+    <button class="primary">Trigger alert</button>
+  </form>
+</section>
+{% include "_payment_scenario.html" %}
+<div class="columns">
+  <section class="panel">
+    <h2>Incident queue</h2>
+    {% if incidents %}
+    <ul class="incident-list">
+      {% for item in incidents %}
+      <li><a href="{{ url_for('detail', incident_id=item.id) }}">
+        <span><strong>{{ item.id }}</strong><small>{{ item.alert.host }} · {{ item.alert.severity }}</small></span>
+        <span class="pill">{{ statuses[item.status] }}</span>
+      </a></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty">Trigger an alert to start an investigation.</p>{% endif %}
+  </section>
+  <section class="panel">
+    <h2>Knowledge base</h2>
+    {% if knowledge %}
+    <ul class="incident-list">
+      {% for item in knowledge %}
+      <li><a href="{{ url_for('detail', incident_id=item.id) }}"><span><strong>{{ item.id }}</strong>
+        <small>{{ item.retention_days }} day retention · {{ item.validation_status }}</small></span></a></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty">Approved sandbox findings will appear here.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

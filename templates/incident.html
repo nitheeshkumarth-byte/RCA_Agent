@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}{{ i.id }} · Incident Workbench{% endblock %}
+{% macro ids(keys) -%}
+{% for key in keys %}<a class="chip" href="#evidence-{{ key }}">{{ key }}</a>{% endfor %}
+{%- endmacro %}
+{% block content %}
+<section class="hero incident-hero">
+  <div><a class="crumb" href="{{ url_for('index') }}">← All incidents</a><h1>{{ i.id }}</h1>
+    <p>{{ i.alert.service }} · {{ i.alert.host }} · {{ i.alert.severity }}</p>
+    {% if i.alert.scenario == "payment_outage" %}<a class="scenario-link" href="#payment-scenario">Payment service outage due to database storage exhaustion</a>{% endif %}</div>
+  <span class="pill status">{{ statuses[i.status] }}</span>
+</section>
+<ol class="stages" aria-label="Workflow stages">
+  {% set stage_keys = stages | map(attribute=0) | list %}
+  {% for key, name in stages %}<li {% if i.status == key %}aria-current="step"{% elif i.status in stage_keys and loop.index0 < stage_keys.index(i.status) %}class="complete"{% endif %}>
+    <span>{{ loop.index }}</span>{{ name }}</li>{% endfor %}
+</ol>
+<div class="workspace">
+  <div class="stack">
+    <section class="panel focus">
+      {% if i.status in ("received", "collected", "diagnosed", "planned") %}
+      {% set next_steps = {
+      "received": ("Collect evidence", "Probe the payment fixture and collect storage, database, API, and backup signals."),
+      "collected": ("Correlate and diagnose", "Follow the dependency chain and rank candidate causes against the available signals."),
+      "diagnosed": ("Propose remediation", "Retrieve the matching runbook and create a versioned corrective plan."),
+      "planned": ("Check policy and run sandbox", "Run the current revision against a fresh copy of the payment incident.")
+      } %}
+      <h2>{{ next_steps[i.status][0] }}</h2><p>{{ next_steps[i.status][1] }}</p>
+      <form method="post" action="{{ url_for('next_stage', incident_id=i.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="status" value="{{ i.status }}">
+        <button class="primary">{{ next_steps[i.status][0] }}</button>
+      </form>
+      {% elif i.status == "review" %}
+      <h2>Review plan v{{ i.plan.version }}</h2>
+      <p>{% if run.passed %}This revision passed the sandbox checks. Approval creates a handoff package.{% else %}Sandbox checks failed. Revise the plan or reject it to escalate.{% endif %}</p>
+      <a href="#sandbox-runs">Inspect sandbox checks and logs</a>
+      <form class="review" method="post" action="{{ url_for('decide', incident_id=i.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="version" value="{{ i.plan.version }}">
+        <input type="hidden" name="plan_hash" value="{{ i.plan.hash }}">
+        <input type="hidden" name="run_id" value="{{ run.id }}">
+        <label for="retention">Retention for a revised plan</label>
+        <select name="retention_days" id="retention">
+          {% for days in retentions %}<option {% if (i.plan.retention_days == 7 and days == 14) or (i.plan.retention_days != 7 and days == i.plan.retention_days) %}selected{% endif %} value="{{ days }}">{{ days }} days</option>{% endfor %}
+        </select>
+        <label for="reason">Reviewer feedback</label>
+        <textarea name="reason" id="reason" maxlength="500" rows="2" placeholder="Required for rejection"></textarea>
+        <div class="buttons">
+          <button class="primary" name="decision" value="approve" {% if not run.passed %}disabled{% endif %}>Approve tested plan</button>
+          <button name="decision" value="edit">Save revision</button>
+          <button name="decision" value="reject">Reject and escalate</button>
+        </div>
+      </form>
+      {% elif i.status == "approved" %}
+      <h2>Approved for handoff</h2>
+      <p>Plan v{{ i.plan.version }} approved by {{ i.approval.reviewer }} at <time>{{ i.approval.timestamp }}</time>.</p>
+      <a class="button primary" href="{{ url_for('package', incident_id=i.id) }}">Download approved package</a>
+      {% else %}
+      <h2>{{ statuses[i.status] }}</h2><p>{{ i.timeline[-1].message }}</p>
+      {% endif %}
+    </section>
+
+    {% if i.plan %}
+    <section class="panel">
+      <div class="section-head"><h2>Corrective plan</h2><span class="pill">v{{ i.plan.version }}</span></div>
+      <dl class="facts">
+        <div><dt>Target</dt><dd>{{ i.plan.target }}</dd></div>
+        <div><dt>Retention</dt><dd>{{ i.plan.retention_days }} days</dd></div>
+        <div><dt>Runbook</dt><dd>{{ i.plan.runbook }}</dd></div>
+        <div><dt>Plan hash</dt><dd><code>{{ i.plan.hash }}</code></dd></div>
+      </dl>
+      <p>{{ i.plan.expected }}</p>
+      {% if i.plans|length > 1 %}<p class="diff">Retention changed from {{ i.plans[-2].retention_days }} to {{ i.plan.retention_days }} days.</p>{% endif %}
+      <details><summary>Actions, prerequisites, risks and rollback</summary>
+        {% for label, key in [("Actions","actions"), ("Prerequisites","prerequisites"), ("Risks","risks"), ("Rollback guidance","rollback")] %}
+          <h3>{{ label }}</h3><ul>{% for line in i.plan[key] %}<li>{{ line }}</li>{% endfor %}</ul>
+        {% endfor %}
+      </details>
+      <details><summary>Retrieved guidance</summary><p>Retrieval mode · {{ i.retrieval_mode }}</p><ul>
+        {% for guide in i.retrieval %}<li>{{ guide.title }} <small>{{ guide.validation_status }}</small></li>{% endfor %}
+      </ul></details>
+    </section>
+    {% endif %}
+
+    {% if history %}
+    <section class="panel" id="sandbox-runs">
+      <h2>Sandbox runs</h2>
+      {% if i.status == "planned" %}<p class="diff">A fresh result for v{{ i.plan.version }} is pending.</p>{% endif %}
+      {% for test in history|reverse %}
+      <details class="test" {% if loop.first %}open{% endif %}>
+        <summary>Plan v{{ test.version }} · <span class="{{ 'pass' if test.passed else 'fail' }}">{{ 'Passed' if test.passed else 'Failed' }}</span></summary>
+        {% if test.before is defined %}
+        <div class="metrics">
+          <div><small>Disk before</small><strong>{{ test.before.disk_percent }}%</strong><meter aria-label="Disk before" value="{{ test.before.disk_percent }}" max="100"></meter></div>
+          <div><small>Disk after</small><strong>{{ test.after.disk_percent }}%</strong><meter aria-label="Disk after" value="{{ test.after.disk_percent }}" max="100"></meter></div>
+          <div><small>Payment API</small><strong>{{ test.before.http_status }} → {{ test.after.http_status }}</strong></div>
+        </div>
+        <table class="comparison">
+          <thead><tr><th scope="col">Measured probe</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Database write</th><td>{{ 'Passed' if test.before.db_write else 'Failed' }}</td><td>{{ 'Passed' if test.after.db_write else 'Failed' }}</td></tr>
+            <tr><th scope="row">Payment API</th><td>HTTP {{ test.before.http_status }}</td><td>HTTP {{ test.after.http_status }}</td></tr>
+            <tr><th scope="row">Payment records</th><td>{{ 'Intact' if test.before.payment_integrity else 'Failed' }}</td><td>{{ 'Intact' if test.after.payment_integrity else 'Failed' }}</td></tr>
+            <tr><th scope="row">Backup inventory</th><td>{{ 'Intact' if test.before.backup_integrity else 'Failed' }}</td><td>{{ 'Intact' if test.after.backup_integrity else 'Failed' }}</td></tr>
+          </tbody>
+        </table>
+        <ul class="checks">
+        {% for label, passed in test.checks.items() %}<li><span class="{{ 'pass' if passed else 'fail' }}">{{ 'Pass' if passed else 'Fail' }}</span>{{ label }}</li>{% endfor %}
+        </ul>
+        <p>Archived files: {{ test.files|join(', ') or 'None' }} · {{ test.duration_ms }} ms · {{ test.execution_backend }}</p>
+        {% endif %}
+        <p><code>{{ test.id }}</code> · Exit code {{ test.exit_code }}</p>
+        <ul class="logs">{% for line in test.logs %}<li>{{ line }}</li>{% endfor %}</ul>
+      </details>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if i.rca %}
+    <section class="panel">
+      <h2>Root cause analysis</h2><p>{{ i.rca.summary }}</p>
+      {% if i.rca.assessment %}
+      <details><summary>Ollama evidence summary</summary>
+      {% if i.rca.assessment.unavailable %}<p>Model response unavailable or failed evidence validation.</p>
+      {% else %}<p>{{ i.rca.assessment.summary }}</p>{{ ids(i.rca.assessment.evidence_ids) }}{% endif %}
+      </details>
+      {% endif %}
+      <div class="dependency" aria-label="Service dependency path">
+        {% for node in i.rca.dependencies %}{% if not loop.first %}<span aria-hidden="true">→</span>{% endif %}<span class="chip">{{ node }}</span>{% endfor %}
+      </div>
+      <h3>Fishbone hypotheses</h3>
+      <div class="fishbone">
+        {% for cause in i.rca.hypotheses %}
+        <details><summary>{{ cause.branch }}</summary>
+          <p>{{ cause.hypothesis }} · {{ cause.status }}</p>{{ ids(cause.supports) }}
+          {% if cause.missing %}<small>{{ cause.missing|join(', ') }}</small>{% endif %}
+          {% if cause.contradictions %}<small>{{ cause.contradictions|join(', ') }}</small>{% endif %}
+        </details>
+        {% endfor %}
+      </div>
+      <h3>5 Whys</h3><ol class="whys">
+        {% for step in i.rca.whys %}<li>{{ step.answer }} {{ ids(step.evidence) }}</li>{% endfor %}
+      </ol>
+    </section>
+    {% endif %}
+
+    {% if i.evidence %}
+    <section class="panel">
+      <h2>Collected evidence</h2><div class="evidence">
+        {% for record in i.evidence %}<article id="evidence-{{ record.id }}">
+          <h3><span class="chip">{{ record.id }}</span> {{ record.source }}</h3>
+          <p>{{ record.summary }}</p><small>Fixture event · {{ record.timestamp }}</small>
+          {% if record.id == "E4" %}<ul>{% for file in record.value %}<li>{{ file.id }} · {{ file.bytes // 1024 }} KiB</li>{% endfor %}</ul>{% endif %}
+        </article>{% endfor %}
+      </div>
+    </section>
+    {% endif %}
+    {% if i.alert.scenario == "payment_outage" %}
+    {% include "_payment_scenario.html" %}
+    {% endif %}
+  </div>
+  <aside class="panel timeline">
+    <h2>Run timeline</h2><ol>
+    {% for event in i.timeline|reverse %}
+      <li><time>{{ event.timestamp[11:19] }} UTC</time><p>{{ event.message }}</p>
+      {% if event.feedback %}<small>{{ event.feedback }}</small>{% endif %}</li>
+    {% endfor %}
+    </ol>
+  </aside>
+</div>
+{% endblock %}

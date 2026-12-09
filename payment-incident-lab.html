@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment Incident Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#101319;--panel:#181e28;--line:#303b49;--ink:#f2f5fb;--quiet:#adb9c9;--accent:#81e6be;--warn:#ffc58a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:36px 24px 52px}
+header{border-bottom:1px solid var(--line);padding-bottom:24px;margin-bottom:24px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(2.2rem,5vw,4rem);line-height:1.08;letter-spacing:-.06em;margin-bottom:12px}
+h2{font-size:clamp(1.55rem,3.2vw,2.25rem);line-height:1.2;letter-spacing:-.03em}
+h3{font-size:1rem}
+p,th,li,label,.muted{color:var(--quiet)}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px;align-items:start}
+nav ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+nav li{display:flex;gap:12px;align-items:center;padding:8px 10px;border:1px solid transparent;border-radius:7px}
+nav span{font:13px ui-monospace,monospace;color:#91a0b1;min-width:20px}
+nav [aria-current=step]{background:var(--panel);border-color:#4c8775;color:var(--ink)}
+nav .done span,.good{color:var(--accent)}
+.bad{color:var(--warn)}
+.panel,aside{padding:clamp(16px,3vw,28px);background:var(--panel);border:1px solid var(--line);border-radius:12px}
+#scene,.section,.controls{display:grid;gap:16px}
+.controls{display:flex;flex-wrap:wrap;align-items:center}
+button,select{font:inherit;color:var(--ink);background:#222c3a;border:1px solid #5c6e83;border-radius:7px;padding:8px 12px}
+button{cursor:pointer}
+button.primary{background:var(--accent);color:#10251d;border-color:var(--accent);font-weight:700}
+button:disabled{cursor:default;opacity:.5}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+label:has(input){display:block}
+input{accent-color:var(--accent)}
+aside{margin-top:16px}
+aside ol{margin:10px 0 0;padding-left:24px}
+aside li{margin:4px 0}
+table{border-collapse:collapse;width:100%;text-align:left}
+th,td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td{overflow-wrap:anywhere}
+meter{width:100%;height:14px;accent-color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:7px;padding:12px}
+code,.step{font-family:ui-monospace,monospace}
+.step{color:var(--accent);font-size:.82rem}
+figure{margin:0}
+svg{width:100%;height:auto;display:block;background:#131923;border-radius:8px}
+svg path{stroke:#738399;stroke-width:2;fill:none}
+svg .confirmed{stroke:var(--accent)}
+svg text{fill:var(--quiet);font:15px system-ui,sans-serif}
+svg .fault{fill:var(--accent);font-weight:700}
+@media(max-width:680px){.layout{grid-template-columns:1fr;gap:16px}nav ol{grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:0}nav li{padding:5px;font-size:.86rem}main{padding:22px 14px}th,td{padding:6px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Payment Incident Lab</h1><p>Work through a payment outage caused by exhausted database storage. This browser simulation uses synthetic records and computes its health checks locally.</p></header>
+<div class="layout">
+<nav aria-label="Incident stages"><ol id="stages"></ol></nav>
+<div><section class="panel" id="scene" aria-labelledby="stage-title"></section>
+<aside aria-labelledby="audit-title"><h3 id="audit-title">Run timeline</h3><p id="latest" role="status"></p><ol id="timeline"></ol></aside></div>
+</div>
+</main>
+<script>
+const stages = ["Detect","Investigate","Diagnose","Plan","Check policy","Run sandbox","Validate","Review and revise","Preflight","Apply","Verify","Close or escalate"];
+const backups = [
+  {id:"backup-06d", age:6, size:8},
+  {id:"backup-12d", age:12, size:12},
+  {id:"backup-19d", age:19, size:18},
+  {id:"backup-27d", age:27, size:20}
+];
+const target = "payments-mock";
+const initial = () => ({active:[...backups], archived:[], retention:null, payments:[101,102,103]});
+const newRun = () => ({
+  stage:0, plan:{version:1, retention:7, target}, sandbox:null, result:null, approval:null,
+  mock:initial(), snapshot:null, post:null, events:[], visited:new Set(), outcome:null, knowledge:null
+});
+let run = newRun();
+
+function health(environment, forceApiFailure = false) {
+  const used = 42 + environment.active.reduce((total, backup) => total + backup.size, 0);
+  const write = used < 100;
+  const api = write && !forceApiFailure;
+  const integrity = environment.payments.join(",") === "101,102,103";
+  const archive = [...environment.active, ...environment.archived];
+  const backupsIntact = backups.every(backup =>
+    archive.filter(file => file.id === backup.id && file.size === backup.size).length === 1
+  );
+  return {used, write, api, integrity, backupsIntact, pass:used <= 80 && write && api && integrity && backupsIntact};
+}
+function applyPlan(environment, plan) {
+  const eligible = environment.active.filter(backup => backup.age >= plan.retention);
+  return {
+    ...environment,
+    active:environment.active.filter(backup => backup.age < plan.retention),
+    archived:[...environment.archived, ...eligible],
+    retention:plan.retention
+  };
+}
+const planKey = plan => JSON.stringify([plan.version, plan.retention, plan.target, "archive-expired"]);
+const facts = [
+  ["E1","Storage probe","Quota exhausted at 100 simulated storage units."],
+  ["E2","Database log","Payment INSERT failed with a storage-full error."],
+  ["E3","API probe","POST /payments returned HTTP 503 after the write failed."],
+  ["E4","Backup inventory","58 units are backup files. Two are at least 14 days old."],
+  ["E5","Job configuration","Backup creation ran while the retention job was disabled."]
+];
+const table = (headers, rows) => '<table><thead><tr>' + headers.map(value => '<th scope="col">'+value+'</th>').join('') +
+  '</tr></thead><tbody>' + rows.map(row => '<tr>'+row.map(value => '<td>'+value+'</td>').join('')+'</tr>').join('') + '</tbody></table>';
+const button = (id, label, primary = false, disabled = false) =>
+  '<button id="'+id+'"'+(primary?' class="primary"':'')+(disabled?' disabled':'')+'>'+label+'</button>';
+const controls = (...buttons) => '<div class="controls">'+buttons.join('')+'</div>';
+const good = (yes, a, b) => '<strong class="'+(yes?'good':'bad')+'">'+(yes?a:b)+'</strong>';
+function comparison(before, after) {
+  return table(["Check","Before","After"], [
+    ["Disk used",before.used+"%",after.used+'% <meter aria-label="Storage utilization after remediation" min="0" max="100" value="'+after.used+'"></meter>'],
+    ["Database write probe",before.write?"Passed":"Failed",good(after.write,"Passed","Failed")],
+    ["Payment API probe",before.api?"HTTP 200":"HTTP 503",good(after.api,"HTTP 200","HTTP 503")],
+    ["Seed payment records intact",before.integrity?"Yes":"No",good(after.integrity,"Yes","No")],
+    ["Backup inventory intact",before.backupsIntact?"Yes":"No",good(after.backupsIntact,"Yes","No")]
+  ]);
+}
+const fishbone = '<figure><svg viewBox="0 0 610 175" role="img" aria-labelledby="fish-title"><title id="fish-title">Fishbone linking database storage and backup retention to payment failures</title><path d="M26 85H444l-12 -7m12 7l-12 7 M136 85L85 37 M268 85L217 37 M404 85L353 37 M136 85L85 133 M404 85L353 133"/><path class="confirmed" d="M268 85l-51 48"/><text x="42" y="30">Network</text><text x="177" y="30">Application</text><text x="302" y="30" class="fault">Database storage · E1/E2</text><text x="36" y="156">Dependency</text><text x="159" y="156" class="fault">Backup policy · E4/E5</text><text x="350" y="156">Infrastructure</text><text x="452" y="90" class="fault">Payment outage</text></svg></figure>';
+
+function revisionUI() {
+  return '<label for="retention">Keep backups for <select id="retention">'+[7,14,30].map(days =>
+    '<option value="'+days+'"'+(days === (run.plan.retention === 7 ? 14 : run.plan.retention)?' selected':'')+'>'+days+' days</option>'
+  ).join('')+'</select> before archiving</label>';
+}
+const renderStage = [
+  () => '<p>Trigger a storage alert on a synthetic payment service. The database volume starts at '+health(run.mock).used+'% of its quota.</p>'+controls(button("inject","Trigger incident",true)),
+  () => '<p>Correlate the alert, database write error, API probe and backup inventory.</p>'+table(["ID","Signal","Observation"],facts)+controls(button("next","Correlate evidence",true)),
+  () => fishbone+'<p>Database storage exhaustion explains the failed writes. The fixture links rising storage use to a disabled backup retention job. The other branches remain hypotheses.</p><details open><summary>5 Whys</summary><ol><li>Payments failed because the API could not record them (E3).</li><li>The database rejected the write (E2).</li><li>The storage quota was exhausted (E1).</li><li>Backups accumulated on the same volume (E4).</li><li>The retention job was disabled in configuration (E5).</li></ol></details>'+controls(button("next","Propose remediation",true)),
+  () => '<p>Plan v'+run.plan.version+' archives backups aged '+run.plan.retention+' days or more to separate storage and records the retention setting in the model.</p>'+table(["Plan detail","Value"],[["Target",target],["Risk","Medium · moving recovery files"],["Precondition","Archive is separate from the active volume"],["Tests","Disk ≤ 80%, write and API pass, records and backups intact"],["Rollback","Restore archive mapping and prior retention setting"]])+controls(button("next","Check policy",true)),
+  () => '<p>'+good(policyPasses(),"Policy passed","Policy blocked")+' · The demo permits the archive runbook on '+target+' with one of the listed retention values.</p>'+controls(button("next","Prepare fresh sandbox",true,!policyPasses())),
+  () => '<p>Apply v'+run.plan.version+' to a fresh copy of the incident fixture. Mock production still uses '+health(run.mock).used+'% of its quota.</p>'+controls(button("sandbox","Run sandbox plan",true)),
+  () => comparison(health(initial()),run.result)+
+    '<p>Archived '+(run.sandbox.archived.map(backup => backup.id).join(", ")||"no eligible files")+'. Sandbox result: '+good(run.result.pass,"Passed","Failed")+'.</p>'+controls(button("next","Review results",true)),
+  () => '<p>Review v'+run.plan.version+' with '+run.plan.retention+'-day retention. '+(run.result.pass?'The tests passed for this exact revision.':'Tests failed. Revise or reject the plan.')+'</p>'+
+    revisionUI()+controls(button("revise","Save revision and retest"),button("approve","Approve v"+run.plan.version,true,!run.result.pass),button("reject","Reject and escalate")),
+  () => '<p>Check that the sandbox result and reviewer approval match v'+run.plan.version+', and compare the target inventory with its expected baseline.</p>'+
+    '<label><input id="drift" type="checkbox"> Simulate target drift</label>'+revisionUI()+controls(button("preflight","Run preflight",true),button("revise","Revise approved plan")),
+  () => '<p>Preflight passed for '+target+'. The executor will save its pre-change state and apply the approved archive runbook.</p>'+controls(button("apply","Apply to mock production",true)),
+  () => '<p>Probe the changed target and compare it against the original failed state.</p><label><input id="fail" type="checkbox"> Simulate a post-change API failure</label>'+controls(button("verify","Run post-change checks",true)),
+  () => '<p>'+run.outcome+'</p>'+(run.post?comparison(health(initial()),run.post):'')+
+    (run.knowledge?'<div class="card"><h3>Knowledge record</h3><p>'+run.knowledge+'</p></div>':'')+
+    controls(button("reset","Start another run",true))
+];
+function policyPasses() {
+  return run.plan.target === target && [7,14,30].includes(run.plan.retention);
+}
+function advance(event, stage = run.stage + 1) {
+  run.events.push(event);
+  run.visited.add(run.stage);
+  run.stage = stage;
+  render(true);
+}
+function preflight(drift) {
+  const key = planKey(run.plan);
+  return !drift && policyPasses() && run.approval === key && run.result?.pass &&
+    run.result.key === key && JSON.stringify(run.mock) === JSON.stringify(initial());
+}
+const handlers = {
+  inject: () => advance("Critical alert received for payments-mock."),
+  next: () => advance({
+    1:"Evidence E1–E5 collected.",2:"RCA linked storage exhaustion to missed backup retention.",
+    3:"Plan v"+run.plan.version+" proposed.",4:"Policy passed for v"+run.plan.version+".",
+    6:"Reviewer paused at v"+run.plan.version+"."
+  }[run.stage]),
+  sandbox: () => {
+    run.sandbox = applyPlan(initial(),run.plan);
+    run.result = {...health(run.sandbox), key:planKey(run.plan)};
+    advance("Fresh sandbox v"+run.plan.version+" finished at "+run.result.used+"% disk usage. Tests "+(run.result.pass?"passed.":"failed."));
+  },
+  revise: () => {
+    const retention = Number(document.querySelector("#retention").value);
+    if (retention === run.plan.retention) {
+      document.querySelector("#latest").textContent = "Select a different retention period to create a revision.";
+      return;
+    }
+    run.plan = {...run.plan, version:run.plan.version + 1, retention};
+    run.sandbox = null;
+    run.result = null;
+    run.approval = null;
+    advance("Created v"+run.plan.version+" with "+retention+"-day retention. Previous test results and approval cleared.",4);
+  },
+  approve: () => {
+    if (run.result?.pass && run.result.key === planKey(run.plan)) {
+      run.approval = run.result.key;
+      advance("Reviewer approved v"+run.plan.version+" for "+target+".");
+    }
+  },
+  reject: () => {
+    run.outcome = "Escalated after reviewer rejection. Mock production remains at "+health(run.mock).used+"% disk usage.";
+    advance("Reviewer rejected v"+run.plan.version+". Execution blocked.",11);
+  },
+  preflight: () => {
+    if (preflight(document.querySelector("#drift").checked)) {
+      advance("Preflight matched the approved plan and target baseline.");
+    } else {
+      run.outcome = "Escalated after preflight failed. No remediation was applied.";
+      advance("Preflight blocked execution.",11);
+    }
+  },
+  apply: () => {
+    if (!preflight(false)) return;
+    run.snapshot = run.mock;
+    run.mock = applyPlan(run.mock,run.plan);
+    advance("Applied v"+run.plan.version+" to "+target+".");
+  },
+  verify: () => {
+    run.post = health(run.mock,document.querySelector("#fail").checked);
+    run.events.push(run.post.pass?"Post-change checks passed.":"Post-change checks failed.");
+    if (run.post.pass) {
+      run.outcome = "Incident closed. The payment write and API probes now pass.";
+      run.knowledge = "Storage exhausted by aged backups after a disabled retention job. Verified archive runbook v"+run.plan.version+" with "+run.plan.retention+"-day retention.";
+      advance("Stored confirmed RCA and validated remediation in the run's knowledge record.");
+      return;
+    }
+    run.mock = run.snapshot;
+    const restored = JSON.stringify(run.mock) === JSON.stringify(initial());
+    run.outcome = "Escalated after rollback. The pre-change incident state is restored at "+health(run.mock).used+"% disk usage.";
+    advance(restored?"Rollback restored the baseline. Incident remains open.":"Rollback verification failed. Incident remains open.");
+  },
+  reset: () => {run = newRun(); render(true);}
+};
+function render(focus = false) {
+  document.querySelector("#stages").innerHTML = stages.map((stage,index) =>
+    '<li '+(index === run.stage?'aria-current="step"':run.visited.has(index)?'class="done"':'')+
+    '><span>'+String(index+1).padStart(2,"0")+'</span>'+stage+'</li>').join('');
+  const scene = document.querySelector("#scene");
+  scene.innerHTML = '<p class="step">Stage '+(run.stage+1)+' of '+stages.length+'</p><h2 id="stage-title" tabindex="-1">'+stages[run.stage]+'</h2>'+renderStage[run.stage]();
+  document.querySelector("#timeline").innerHTML = run.events.map(event => "<li>"+event+"</li>").join("");
+  document.querySelector("#latest").textContent = run.events.length ? run.events.at(-1) : "No events yet.";
+  if (focus) document.querySelector("#stage-title").focus();
+}
+document.querySelector("#scene").addEventListener("click", event => {
+  if (event.target.matches("button:not(:disabled)")) handlers[event.target.id]?.();
+});
+render();
+</script>
+</body>
+</html>

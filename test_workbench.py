@@ -1,0 +1,157 @@
+"""Regression tests for the live workflow and its immutable approval boundary."""
+
+import hashlib
+import io
+import json
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from zipfile import ZipFile
+
+from app import create_app
+from knowledge import assess, retrieve
+from workflow import RUNBOOK, now
+
+
+class WorkbenchTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        env = patch.dict(os.environ, {"RCA_WEBHOOK_TOKEN": "demo-key", "RCA_SANDBOX_URL": "",
+                                      "RCA_OLLAMA_MODEL": "", "RCA_OLLAMA_EMBED_MODEL": ""})
+        env.start()
+        self.addCleanup(env.stop)
+        self.db = Path(self.temp.name) / "state.db"
+        self.restart()
+
+    def restart(self):
+        app = create_app(self.db)
+        app.testing = True
+        self.client = app.test_client()
+        self.assertEqual(self.client.get("/").status_code, 200)
+        with self.client.session_transaction() as cookie:
+            self.csrf = cookie["csrf"]
+
+    def demo(self, scenario="payment_outage"):
+        response = self.client.post("/demo", data={"scenario": scenario, "csrf": self.csrf})
+        self.assertEqual(response.status_code, 303)
+        self.url = response.location
+        return self.state()
+
+    def state(self):
+        response = self.client.get(self.url, headers={"Accept": "application/json"})
+        self.assertEqual(response.status_code, 200)
+        return response.get_json()
+
+    def advance(self, status, expected=200):
+        response = self.client.post(self.url + "/advance", json={"status": status},
+                                    headers={"X-CSRF-Token": self.csrf})
+        self.assertEqual(response.status_code, expected)
+        return response.get_json()
+
+    def review(self, incident, action, expected=200, **data):
+        plan = incident["plan"]
+        payload = {"decision": action, "version": plan["version"], "plan_hash": plan["hash"],
+                   "run_id": incident["runs"][-1]["id"], **data}
+        response = self.client.post(self.url + "/review", json=payload, headers={"X-CSRF-Token": self.csrf})
+        self.assertEqual(response.status_code, expected)
+        return response.get_json()
+
+    def start_review(self):
+        self.demo()
+        for stage in ("received", "collected", "diagnosed", "planned"):
+            current = self.advance(stage)
+            self.assertEqual(self.client.get(self.url).status_code, 200)
+        return current
+
+    def test_revised_handoff_persists_and_exports_exact_worker(self):
+        original = self.start_review()
+        self.assertEqual(original["runs"][0]["before"]["db_code"], "SQLITE_FULL")
+        self.assertTrue(original["runs"][0]["passed"])
+        self.assertEqual(self.client.get(self.url + "/package").status_code, 409)
+        revised = self.review(original, "edit", retention_days=14, reason="Keep younger recovery points.")
+        self.assertEqual(revised["status"], "planned")
+        self.review(original, "approve", expected=409)
+        self.restart()
+        self.assertEqual(self.state()["plan"]["version"], 2)
+        tested = self.advance("planned")
+        self.assertEqual(tested["runs"][1]["before"]["disk_percent"], 100)
+        self.assertEqual(tested["runs"][1]["after"]["http_status"], 200)
+        self.assertEqual(tested["runs"][1]["files"], ["backup-19d.bin", "backup-27d.bin"])
+        self.review(original, "approve", expected=409)
+        approved = self.review(tested, "approve")
+        self.assertEqual(self.client.get(self.url).status_code, 200)
+        self.restart()
+        artifact = self.client.get(self.url + "/package")
+        self.assertEqual(artifact.status_code, 200)
+        with ZipFile(io.BytesIO(artifact.data)) as archive:
+            manifest = json.loads(archive.read("approved-plan.json"))
+            self.assertEqual(manifest["plan"], approved["plan"])
+            self.assertEqual(manifest["sandbox_run"]["id"], approved["approval"]["run_id"])
+            self.assertEqual(hashlib.sha256(archive.read("sandbox_reproduction.py")).hexdigest(),
+                             approved["plan"]["worker_hash"])
+        self.assertIn(b"sandbox-tested and reviewer-approved", self.client.get("/").data)
+
+    def test_failed_retest_cannot_be_approved(self):
+        original = self.start_review()
+        self.review(original, "edit", retention_days=30)
+        failed = self.advance("planned")
+        self.assertFalse(failed["runs"][1]["passed"])
+        self.assertEqual(failed["runs"][1]["after"]["http_status"], 503)
+        self.review(failed, "approve", expected=409)
+        rejected = self.review(failed, "reject", reason="Failed API recovery.")
+        self.assertEqual(rejected["status"], "rejected")
+        self.assertEqual(self.client.get(self.url + "/package").status_code, 409)
+
+    def test_missing_evidence_escalates_with_bounded_attempts(self):
+        self.demo("missing_evidence")
+        incident = self.advance("received")
+        self.assertEqual(incident["status"], "escalated")
+        self.assertEqual(incident["collection_attempts"], 2)
+        self.assertIsNone(incident["plan"])
+
+    def test_policy_refuses_invalid_retention_and_unknown_scope(self):
+        original = self.start_review()
+        self.review(original, "edit", expected=400, retention_days=10)
+        with patch("workflow.WORKER", Path(__file__)):
+            self.review(original, "edit", retention_days=14)
+        result = self.advance("planned")
+        self.assertEqual(result["status"], "escalated")
+        self.assertEqual(len(result["runs"]), 1)
+
+    def test_webhook_authentication_validation_and_deduplication(self):
+        alert = {"id": "PAY-WEBHOOK", "host": "zabbix-lab", "service": "payments",
+                 "severity": "critical", "timestamp": now(), "scenario": "payment_outage"}
+        self.assertEqual(self.client.post("/investigate", json=alert).status_code, 401)
+        headers = {"Authorization": "Bearer demo-key"}
+        self.assertEqual(self.client.post("/investigate", json={**alert, "timestamp": "today"},
+                                          headers=headers).status_code, 400)
+        created = self.client.post("/investigate", json=alert, headers=headers)
+        self.assertEqual(created.status_code, 201)
+        self.assertEqual(created.get_json()["status"], "review")
+        duplicate = self.client.post("/investigate", json=alert, headers=headers)
+        self.assertEqual(duplicate.status_code, 200)
+        self.assertEqual(duplicate.get_json()["runs"], created.get_json()["runs"])
+        self.assertEqual(self.client.post("/investigate", json={**alert, "severity": "warning"},
+                                          headers=headers).status_code, 409)
+        self.assertEqual(self.client.post("/demo", data={"scenario": "payment_outage"}).status_code, 403)
+
+    @patch.dict(os.environ, {"RCA_OLLAMA_MODEL": "test-chat", "RCA_OLLAMA_EMBED_MODEL": "test-embed"})
+    def test_optional_model_rejects_uncollected_evidence_and_fuses_retrieval(self):
+        evidence = [{"id": "E1", "summary": "storage quota exhausted"}]
+        with patch("knowledge.ollama", return_value={"message": {"content":
+                '{"summary":"Storage is full.","evidence_ids":["E99"]}'}}):
+            self.assertTrue(assess(evidence)["unavailable"])
+        with patch("knowledge.ollama", return_value={"message": {"content":
+                '{"summary":"Storage is full.","evidence_ids":["E1"]}'}}):
+            self.assertEqual(assess(evidence)["evidence_ids"], ["E1"])
+        with patch("knowledge.ollama", return_value={"embeddings": [[1, 2], [1, 2]]}):
+            guides, mode = retrieve(evidence, RUNBOOK, [], "payments")
+        self.assertEqual(mode, "hybrid lexical and dense")
+        self.assertEqual(guides[0]["id"], RUNBOOK["id"])
+
+
+if __name__ == "__main__":
+    unittest.main()

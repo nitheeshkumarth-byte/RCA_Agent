@@ -1,0 +1,67 @@
+<section class="panel scenario" id="payment-scenario" aria-labelledby="payment-scenario-title">
+  <h2 id="payment-scenario-title">Payment service outage due to database storage exhaustion</h2>
+  <p>When the database runs out of space, it can fail to record new transactions. The Payment API then fails the requests that depend on those writes.</p>
+  <ol class="scenario-flow" aria-label="How storage exhaustion causes the payment outage">
+    {% for step in ("Customer", "Payment application", "Payment API", "Database", "Storage full", "Write failure", "Payment outage") %}
+    <li>{{ step }}</li>
+    {% endfor %}
+  </ol>
+  <details>
+    <summary>What can fill the disk?</summary>
+    <dl class="facts scenario-facts">
+      {% for label, explanation in [
+        ("Excessive backup files", "Old backups accumulate on the database volume."),
+        ("Large log files", "Application or database logs consume available space."),
+        ("Database growth", "Transaction data and indexes increase over time."),
+        ("Incorrect retention policy", "Expired files stay on active storage when cleanup does not run."),
+        ("Insufficient disk allocation", "The volume is too small for normal demand."),
+        ("WAL accumulation", "PostgreSQL write-ahead logs accumulate when they cannot be recycled.")
+      ] %}
+      <div><dt>{{ label }}</dt><dd>{{ explanation }}</dd></div>
+      {% endfor %}
+    </dl>
+  </details>
+  <details>
+    <summary>Investigation tools and evidence</summary>
+    <p>The proposed architecture uses PostgreSQL and live monitoring. This build measures the equivalent outage in a disposable SQLite fixture.</p>
+    <table class="comparison">
+      <thead><tr><th scope="col">Tool</th><th scope="col">Evidence or role</th><th scope="col">In this build</th></tr></thead>
+      <tbody>
+      {% for name, role, status in [
+        ("Zabbix", "Disk utilization alert", "Normalized webhook and measured fixture storage"),
+        ("Graylog", "Database errors such as “No space left on device”", "SQLite write probe reports SQLITE_FULL"),
+        ("PCP", "Disk I/O and system metrics", "Proposed integration"),
+        ("Grafana", "Storage usage trends", "Proposed integration"),
+        ("RAG", "Runbooks and prior approved incidents", "Available. Optional Ollama embeddings add dense ranking."),
+        ("LangGraph", "Investigation and review orchestration", "Proposed integration. The local workflow tracks state in SQLite."),
+        ("LLM", "Summarizes evidence and can suggest corrective actions", "Optional Ollama evidence summary. The corrective plan uses a fixed runbook.")
+      ] %}
+      <tr><th scope="row">{{ name }}</th><td>{{ role }}</td><td>{{ status }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </details>
+  <details>
+    <summary>5 Whys and the proposed fix</summary>
+    <ol class="whys">
+      <li>Why did payments fail? The Payment API could not record transactions.</li>
+      <li>Why could it not record transactions? Database writes failed.</li>
+      <li>Why did writes fail? Database storage was full.</li>
+      <li>Why was it full? Old backups accumulated on the active volume.</li>
+      <li>Why did backups accumulate? The retention job was disabled in the fixture. A real incident would require evidence that the job was disabled or misconfigured.</li>
+    </ol>
+    <p>The immediate cause is exhausted storage. The fixture’s underlying cause is the disabled retention job.</p>
+    <p>The runbook archives eligible backups, records the updated retention setting, and checks disk usage, database writes, API health, and backup integrity. Each edit requires a fresh sandbox run. The reviewer can revise, reject, or approve the tested package for operations handoff. No production infrastructure is modified.</p>
+    <p>Before-and-after results appear under <strong>Sandbox runs</strong> after testing. The local worker is the default. Docker Compose is available as a separate execution mode.</p>
+  </details>
+  <details>
+    <summary>Other incident scenarios</summary>
+    <p>The payment service illustrates a general RCA workflow. Other scenarios are proposed extensions to the current demo.</p>
+    <ul class="scenario-types">
+      {% for scenario in ("High CPU utilization", "Memory exhaustion", "Disk storage exhaustion", "Database connection failures", "Network connectivity issues", "Application crashes", "Service unavailability", "Configuration errors", "Failed deployments", "Cascading infrastructure failures") %}
+      <li>{{ scenario }}</li>
+      {% endfor %}
+    </ul>
+    <p>A database-only variant could demonstrate disk exhaustion and write recovery without the payment application.</p>
+  </details>
+</section>
