@@ -1,6 +1,22 @@
 services:
+  dashboard:
+    image: rca-workbench
+    command: ["python", "-m", "streamlit", "run", "workbench_ui.py", "--server.address=0.0.0.0", "--server.headless=true", "--server.fileWatcherType=none", "--runner.fastReruns=false", "--browser.gatherUsageStats=false"]
+    ports: ["127.0.0.1:8501:8501"]
+    environment:
+      RCA_API_URL: http://workbench:5080
+      HOME: /tmp
+    networks: [console]
+    read_only: true
+    tmpfs: ["/tmp:size=32m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    depends_on:
+      workbench:
+        condition: service_healthy
   workbench:
     build: .
+    image: rca-workbench
     command: ["python", "-m", "uvicorn", "app:create_app", "--factory", "--host", "0.0.0.0", "--port", "5080"]
     ports: ["127.0.0.1:5080:5080"]
     environment:
@@ -19,6 +35,11 @@ services:
         condition: service_healthy
       database:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5080/health', timeout=2).close()"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
   database:
     image: pgvector/pgvector:pg17
     environment:
@@ -33,20 +54,21 @@ services:
       timeout: 2s
       retries: 10
   sandbox:
-    build: .
-    command: ["python", "sandbox_service.py"]
+    build:
+      context: .
+      dockerfile: sandbox.Dockerfile
     environment:
       RCA_SANDBOX_BIND: 0.0.0.0
     networks: [worker]
     read_only: true
-    tmpfs: ["/tmp:size=32m,mode=1777"]
+    tmpfs: ["/tmp:size=160m,mode=1777", "/lab-storage:size=16m,mode=1777"]
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     pids_limit: 32
-    mem_limit: 160m
-    cpus: 0.5
+    mem_limit: 320m
+    cpus: 1
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health', timeout=2).close()"]
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health', timeout=2).close()"]
       interval: 3s
       timeout: 2s
       retries: 10

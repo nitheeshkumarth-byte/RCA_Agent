@@ -1,54 +1,40 @@
 # Incident Workbench
 
-A local proof of concept for investigating a payment outage, testing remediation in a disposable sandbox, and handing the exact approved revision to operations.
+A Streamlit demo for investigating a payment outage, testing a remediation in an isolated PostgreSQL sandbox, and handing the exact approved revision to operations.
 
-## Run FastAPI with PostgreSQL and pgvector
-
-From this directory with Docker Compose:
+## Run
 
     docker compose up --build
 
-Open <http://127.0.0.1:5080/>. FastAPI's interactive API documentation is at <http://127.0.0.1:5080/docs>. PostgreSQL stores incidents, reviewer decisions, and sandbox history in the `postgres-data` volume. pgvector stores document vectors and ranks reference runbooks and approved incidents by cosine distance. The default token vectors require no model download. Optional Ollama embeddings add semantic retrieval in a host-run workbench.
+- [Streamlit dashboard](http://127.0.0.1:8501/)
+- [FastAPI documentation](http://127.0.0.1:5080/docs)
 
-To run FastAPI directly with an existing PostgreSQL server, install the dependencies and set `RCA_DATABASE_URL` to that database's connection string. The database must have pgvector available. If the app role cannot create extensions, have the database owner run `CREATE EXTENSION vector` before launch.
+PostgreSQL stores incident state, reviewer decisions, sandbox history, and pgvector embeddings in the existing `postgres-data` volume. pgvector ranks candidate runbooks and approved incidents by cosine distance. The default token vectors require no model download. Host-run FastAPI also supports optional local Ollama assessment and embeddings through `RCA_OLLAMA_MODEL` and `RCA_OLLAMA_EMBED_MODEL`.
 
-    python -m pip install -r requirements.txt
-    python app.py
+## Demonstrate the workflow
 
-With no `RCA_DATABASE_URL`, this command uses the existing SQLite demo store at `.rca/incidents.sqlite3`. To copy that history into a configured PostgreSQL database, run `python postgres_store.py .rca/incidents.sqlite3`. The import keeps the source intact and rolls back rather than overwriting conflicting incident IDs.
+1. Read the scenario guide on the dashboard, then choose **Payment service outage** and trigger the alert.
+2. Collect evidence, correlate the RCA, and propose remediation. The **Evidence**, **Root cause**, **Corrective plan**, and **Sandbox results** tabs show each stage.
+3. Run the sandbox. The worker creates a fresh PostgreSQL cluster and puts the payment relation on a dedicated 16 MiB filesystem. Synthetic backups fill that filesystem and a real database write fails with SQLSTATE `53100`. The payment probe maps the failed write to HTTP 503.
+4. Save a revision with **14 days** of retention and run it. Compare the two versions and inspect the checks, archived files, and logs.
+5. Approve the tested plan and download the ZIP. It contains the exact plan, evidence, timeline, measurements, rollback guidance, and the tested reproduction script.
 
-### Demonstrate the main workflow
+Use **30 days** for a deliberately failing retest. Use **Missing evidence** to see bounded retries and escalation before planning.
 
-1. Read the incident overview on the dashboard, then choose **Payment service outage** and trigger the alert.
-2. Collect evidence, correlate the RCA, and propose remediation. Expand Fishbone branches and follow the evidence links in the 5 Whys.
-3. Check policy and run the sandbox. The worker generates real backup files and a SQLite payment database in a fresh temporary directory. The fixture starts at 100% of a 1 MiB storage budget and the write probe returns SQLite's full-database error.
-4. Save a revision with **14 days** of retention and run the new plan. Compare both runs and inspect the checks, file movements, and logs.
-5. Approve the tested plan and download the ZIP. It contains the exact plan, evidence, audit timeline, measured test output, risk and rollback guidance, and the tested sandbox reproduction script.
+## Runtime and API
 
-Use **30 days** for a failed retest, then reject with a reason to show escalation. Use **Missing evidence** to show bounded collection retries and escalation before planning.
+Compose publishes Streamlit and FastAPI on loopback. PostgreSQL and the sandbox worker run on separate internal networks. Each sandbox run uses a disposable cluster, creates and checksums synthetic backup files, and checks that PostgreSQL commits payment writes after remediation. The retention setting is a tested configuration artifact. Approval creates an operations handoff.
 
-## Sandbox worker
+A host-run FastAPI process requires `RCA_DATABASE_URL` pointing to PostgreSQL with pgvector and `RCA_SANDBOX_URL` pointing to the sandbox worker. Start it with `python app.py`. For Streamlit on the host, set `RCA_API_URL` and run `streamlit run workbench_ui.py`.
 
-Compose runs FastAPI, the PostgreSQL state store, and the sandbox worker separately. The worker has an internal network, a read-only root filesystem, temporary fixture storage, and resource limits. It uses a disposable SQLite payment fixture to reproduce the storage failure. Both execution modes accept the same fixed runbook and retention choices.
-
-## Optional local model
-
-Set `RCA_OLLAMA_MODEL` to the name of an installed model in an Ollama server running on loopback port 11434. This enables a structured model assessment with evidence IDs. Set `RCA_OLLAMA_EMBED_MODEL` to an installed embedding model such as `bge-m3` to add dense ranking alongside lexical retrieval. The console records the retrieval mode. Evidence correlation and plan policy use deterministic rules so the demo also runs without Ollama.
-
-These settings apply when running the workbench directly on the host. Compose uses local token vectors by default.
-
-## API and implementation
-
-- `POST /investigate` accepts `id`, `host`, `service` (`payments`), `severity`, `timestamp` with timezone, and `scenario` (`payment_outage` or `missing_evidence`). Enable it by setting `RCA_WEBHOOK_TOKEN` before startup, and send the token in the `Authorization: Bearer …` header. The webhook runs the workflow through sandbox review or escalation. Identical deliveries resume existing state without repeating completed stages.
-- `GET /incidents/{id}` serves the console and returns state JSON with `Accept: application/json`.
-- `POST /incidents/{id}/advance` and `POST /incidents/{id}/review` update incident state transactionally. JSON calls use the browser session cookie and its `X-CSRF-Token`. A decision must match the plan version, digest, and sandbox run ID.
-- `GET /incidents/{id}/package` exports the approved handoff. The package includes the exact worker source verified for that run.
-
-The default evidence source is the measurement fixture. The webhook accepts normalized alerts. Direct monitoring MCP adapters and LangGraph orchestration are integration work. The local reviewer is the operator with access to this loopback-only server.
+- `GET /incidents` lists incidents, status labels, retention options, and approved knowledge entries.
+- `GET /session` issues the session cookie and CSRF token required to trigger a demo, advance an incident, or record a review. Send the token in `X-CSRF-Token` and use JSON request bodies.
+- `POST /investigate` accepts normalized alerts with `id`, `host`, `service`, `severity`, `timestamp`, and `scenario`. To enable it, set `RCA_WEBHOOK_TOKEN` and send it in the bearer authorization header. Identical webhook deliveries reuse the existing incident.
+- `GET /incidents/{id}/package` exports a handoff only after approval of the exact passing revision.
 
 ## Verify
 
-    python -m unittest -v
     docker compose config --quiet
+    docker compose run --rm --no-deps sandbox python3 sandbox.py 14
 
-By default the local launch uses port 5080. Override with `RCA_PORT` if needed. Set `RCA_DB` for a separate state file.
+For the integration suite, set `RCA_TEST_DATABASE_URL` and `RCA_SANDBOX_URL`, then run `python -m unittest -v`. The tests create and clean up an isolated PostgreSQL schema for each integration case.

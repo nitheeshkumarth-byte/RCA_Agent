@@ -4,40 +4,56 @@ import hashlib
 import io
 import json
 import os
-import tempfile
 import unittest
-from pathlib import Path
 from unittest.mock import patch
+from uuid import uuid4
 from zipfile import ZipFile
 
 from fastapi.testclient import TestClient
+import psycopg
+from psycopg import sql
+from psycopg.conninfo import make_conninfo
 
 from app import create_app
 from knowledge import assess, retrieve
-from workflow import RUNBOOK, now
+from workflow import RUNBOOK, WORKER, now
 
 
 class WorkbenchTest(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temp.cleanup)
-        env = patch.dict(os.environ, {"RCA_WEBHOOK_TOKEN": "demo-key", "RCA_SANDBOX_URL": "",
+        dsn = os.environ.get("RCA_TEST_DATABASE_URL")
+        if not dsn or not os.environ.get("RCA_SANDBOX_URL"):
+            self.skipTest("Set RCA_TEST_DATABASE_URL and RCA_SANDBOX_URL to run integration tests.")
+        schema = "rca_test_" + uuid4().hex
+        with psycopg.connect(dsn) as db:
+            db.execute("CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public")
+            db.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
+        self.addCleanup(self.drop_schema, dsn, schema)
+        env = patch.dict(os.environ, {"RCA_WEBHOOK_TOKEN": "demo-key",
                                       "RCA_OLLAMA_MODEL": "", "RCA_OLLAMA_EMBED_MODEL": ""})
         env.start()
         self.addCleanup(env.stop)
-        self.db = Path(self.temp.name) / "state.db"
+        self.db = make_conninfo(dsn, options=f"-csearch_path={schema},public")
         self.restart()
 
+    @staticmethod
+    def drop_schema(dsn, schema):
+        with psycopg.connect(dsn) as db:
+            db.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(schema)))
+
     def restart(self):
+        if hasattr(self, "client"):
+            self.client.close()
         self.client = TestClient(create_app(self.db), base_url="http://localhost", follow_redirects=False)
-        page = self.client.get("/")
-        self.assertEqual(page.status_code, 200)
-        self.csrf = page.text.split('name="csrf" value="', 1)[1].split('"', 1)[0]
+        self.addCleanup(self.client.close)
+        session = self.client.get("/session")
+        self.assertEqual(session.status_code, 200)
+        self.csrf = session.json()["csrf"]
 
     def demo(self, scenario="payment_outage"):
-        response = self.client.post("/demo", data={"scenario": scenario, "csrf": self.csrf})
-        self.assertEqual(response.status_code, 303)
-        self.url = response.headers["location"]
+        response = self.client.post("/demo", json={"scenario": scenario}, headers={"X-CSRF-Token": self.csrf})
+        self.assertEqual(response.status_code, 201)
+        self.url = "/incidents/" + response.json()["id"]
         return self.state()
 
     def state(self):
@@ -68,7 +84,8 @@ class WorkbenchTest(unittest.TestCase):
 
     def test_revised_handoff_persists_and_exports_exact_worker(self):
         original = self.start_review()
-        self.assertEqual(original["runs"][0]["before"]["db_code"], "SQLITE_FULL")
+        self.assertEqual(original["runs"][0]["before"]["db_code"], "53100")
+        self.assertIn("pgvector", original["retrieval_mode"])
         self.assertTrue(original["runs"][0]["passed"])
         self.assertEqual(self.client.get(self.url + "/package").status_code, 409)
         revised = self.review(original, "edit", retention_days=14, reason="Keep younger recovery points.")
@@ -92,7 +109,8 @@ class WorkbenchTest(unittest.TestCase):
             self.assertEqual(manifest["sandbox_run"]["id"], approved["approval"]["run_id"])
             self.assertEqual(hashlib.sha256(archive.read("sandbox_reproduction.py")).hexdigest(),
                              approved["plan"]["worker_hash"])
-        self.assertIn(b"sandbox-tested and reviewer-approved", self.client.get("/").content)
+        self.assertIn("sandbox-tested and reviewer-approved",
+                      [record["validation_status"] for record in self.client.get("/incidents").json()["knowledge"]])
 
     def test_failed_retest_cannot_be_approved(self):
         original = self.start_review()
@@ -115,7 +133,7 @@ class WorkbenchTest(unittest.TestCase):
     def test_policy_refuses_invalid_retention_and_unknown_scope(self):
         original = self.start_review()
         self.review(original, "edit", expected=400, retention_days=10)
-        with patch("workflow.WORKER", Path(__file__)):
+        with patch("workflow.WORKER", WORKER.with_name("workflow.py")):
             self.review(original, "edit", retention_days=14)
         result = self.advance("planned")
         self.assertEqual(result["status"], "escalated")
@@ -125,7 +143,8 @@ class WorkbenchTest(unittest.TestCase):
         schema = self.client.get("/openapi.json")
         self.assertEqual(schema.status_code, 200)
         self.assertIn("post", schema.json()["paths"]["/investigate"])
-        self.assertEqual(self.client.post("/demo", content=b"x" * 16_385).status_code, 413)
+        self.assertEqual(self.client.post("/demo", content=b"x" * 16_385,
+                                          headers={"Content-Type": "application/json"}).status_code, 413)
         alert = {"id": "PAY-WEBHOOK", "host": "zabbix-lab", "service": "payments",
                  "severity": "critical", "timestamp": now(), "scenario": "payment_outage"}
         self.assertEqual(self.client.post("/investigate", json=alert).status_code, 401)
@@ -140,8 +159,10 @@ class WorkbenchTest(unittest.TestCase):
         self.assertEqual(duplicate.json()["runs"], created.json()["runs"])
         self.assertEqual(self.client.post("/investigate", json={**alert, "severity": "warning"},
                                           headers=headers).status_code, 409)
-        self.assertEqual(self.client.post("/demo", data={"scenario": "payment_outage"}).status_code, 403)
+        self.assertEqual(self.client.post("/demo", json={"scenario": "payment_outage"}).status_code, 403)
 
+
+class AssessmentTest(unittest.TestCase):
     @patch.dict(os.environ, {"RCA_OLLAMA_MODEL": "test-chat", "RCA_OLLAMA_EMBED_MODEL": "test-embed"})
     def test_optional_model_rejects_uncollected_evidence_and_fuses_retrieval(self):
         evidence = [{"id": "E1", "summary": "storage quota exhausted"}]

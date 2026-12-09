@@ -5,8 +5,7 @@ import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from subprocess import SubprocessError
 
-from sandbox import RETENTION
-from workflow import invoke_local_worker
+from sandbox import RETENTION, report, verify_volume
 
 
 class SandboxHandler(BaseHTTPRequestHandler):
@@ -40,8 +39,8 @@ class SandboxHandler(BaseHTTPRequestHandler):
             self.reply(400, {"error": "Unsupported sandbox action"})
             return
         try:
-            result = invoke_local_worker(days)
-        except (OSError, SubprocessError, ValueError):
+            result = report(days)
+        except (OSError, RuntimeError, SubprocessError, ValueError):
             self.reply(500, {"error": "Sandbox run failed"})
             return
         self.reply(200, result)
@@ -54,4 +53,5 @@ class SandboxHandler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    verify_volume()
     HTTPServer((os.environ.get("RCA_SANDBOX_BIND", "127.0.0.1"), 8090), SandboxHandler).serve_forever()

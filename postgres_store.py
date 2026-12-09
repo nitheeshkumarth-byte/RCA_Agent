@@ -2,20 +2,16 @@
 
 import hashlib
 import json
-import os
-import sqlite3
-import sys
 from contextlib import closing
-from pathlib import Path
 
 import psycopg
 from psycopg.types.json import Jsonb
 
 from knowledge import get_embeddings, hashed_embedding
-from workflow import Store, WorkflowError, new_incident
+from workflow import WorkflowError, knowledge_records, new_incident
 
 
-class PostgresStore(Store):
+class PostgresStore:
     backend = "postgresql"
 
     def __init__(self, dsn):
@@ -36,6 +32,13 @@ class PostgresStore(Store):
     def list(self):
         with self.connection() as db:
             return [row[0] for row in db.execute("SELECT body FROM incidents ORDER BY ordinal DESC")]
+
+    def get(self, id):
+        with self.connection() as db:
+            return self.read(db, id)
+
+    def knowledge(self):
+        return knowledge_records(self.list())
 
     def read(self, db, id, *, lock=False):
         statement = "SELECT body FROM incidents WHERE id = %s"
@@ -97,21 +100,3 @@ class PostgresStore(Store):
                    ORDER BY stored.embedding <=> %s::vector, wanted.position""",
                 (hashes, embedding_model, json.dumps(vectors[0])),
             )]
-
-    def import_sqlite(self, path):
-        inserted = 0
-        source = Path(path).resolve().as_uri() + "?mode=ro"
-        with closing(sqlite3.connect(source, uri=True)) as old, self.connection() as db, db:
-            for row in old.execute("SELECT body FROM incidents ORDER BY rowid"):
-                incident = json.loads(row[0])
-                if self.insert(db, incident):
-                    inserted += 1
-                elif self.read(db, incident["id"]) != incident:
-                    raise WorkflowError(f"Incident {incident['id']} differs. Import was rolled back.")
-        return inserted
-
-
-if __name__ == "__main__":
-    if len(sys.argv) != 2 or not Path(sys.argv[1]).is_file() or not os.environ.get("RCA_DATABASE_URL"):
-        raise SystemExit("Set RCA_DATABASE_URL and pass an existing SQLite database path.")
-    print(f"Imported {PostgresStore(os.environ['RCA_DATABASE_URL']).import_sqlite(sys.argv[1])} incidents.")

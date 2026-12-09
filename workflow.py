@@ -3,13 +3,9 @@
 import hashlib
 import json
 import os
-import sqlite3
 import subprocess
-import sys
-from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from urllib.error import URLError
 from urllib.request import ProxyHandler, Request, build_opener
 from uuid import uuid4
@@ -25,7 +21,7 @@ RUNBOOK = {
     "title": "Archive aged payment backups and restore retention",
     "service": "payments",
     "validation_status": "approved demonstration runbook",
-    "terms": "payments database disk quota storage backup archive retention sqlite_full",
+    "terms": "payments database disk quota storage backup archive retention PostgreSQL SQLSTATE 53100",
 }
 
 
@@ -43,26 +39,15 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def invoke_local_worker(retention=None):
-    command = [sys.executable, "-I", str(WORKER)]
-    if retention is not None:
-        command.append(str(retention))
-    env = {key: os.environ[key] for key in ("SYSTEMROOT", "WINDIR", "TEMP", "TMP") if key in os.environ}
-    with TemporaryDirectory(prefix="rca-fixture-") as directory:
-        completed = subprocess.run(command, cwd=directory, env=env, capture_output=True,
-                                   text=True, encoding="utf-8", timeout=12, check=True)
-    return json.loads(completed.stdout)
-
-
 def invoke_worker(retention=None):
     endpoint = os.environ.get("RCA_SANDBOX_URL")
     if not endpoint:
-        return {**invoke_local_worker(retention), "execution_backend": "local worker"}
+        raise OSError("The PostgreSQL sandbox endpoint is not configured.")
     data = json.dumps({"retention_days": retention}).encode()
     request = Request(endpoint, data=data, headers={"Content-Type": "application/json"})
     try:
-        with build_opener(ProxyHandler({})).open(request, timeout=15) as response:
-            return {**json.loads(response.read(65_536)), "execution_backend": "sandbox container"}
+        with build_opener(ProxyHandler({})).open(request, timeout=40) as response:
+            return {**json.loads(response.read(65_536)), "execution_backend": "PostgreSQL sandbox container"}
     except URLError:
         raise OSError("Sandbox worker unavailable") from None
 
@@ -74,7 +59,7 @@ def evidence_for(alert):
     before = observed["before"]
     signals = [
         ("E1", "Storage probe", f"{before['bytes_used']} of {observed['quota_bytes']} bytes used", before["disk_percent"]),
-        ("E2", "SQLite payment write", before["db_code"], before["db_write"]),
+        ("E2", "PostgreSQL payment write", before["db_code"], before["db_write"]),
         ("E3", "Payment endpoint", f"HTTP {before['http_status']} on POST /payments", before["http_status"]),
         ("E4", "Backup inventory", "Active backup files share the simulated storage budget", observed["backups"]),
         ("E5", "Retention configuration", "Backup retention job was disabled in the fixture", observed["retention_enabled"]),
@@ -131,7 +116,7 @@ def make_plan(incident, days, version):
         "actions": ["Archive eligible synthetic files", "Save enabled retention configuration"],
         "expected": "Restore payment writes and free capacity while preserving retained backups.",
         "risks": ["Recovery files move location. Verify access and hashes before a real change."],
-        "tests": ["Disk ≤ 80%", "SQL write", "Payment API", "Database and archive integrity", "Retention setting"],
+        "tests": ["Disk â‰¤ 80%", "SQL write", "Payment API", "Database and archive integrity", "Retention setting"],
         "rollback": ["Use the verified manifest to restore files and prior retention configuration.",
                      "Check available active storage prior to restoring files."],
     }
@@ -168,65 +153,19 @@ def new_incident(alert):
     return incident
 
 
-class Store:
-    backend = "sqlite"
-    vector_ranker = None
+def knowledge_records(incidents):
+    records = []
+    for incident in incidents:
+        if incident["status"] == "approved":
+            run = approved_run(incident)
+            records.append({"id": incident["id"], "title": incident["rca"]["summary"],
+                            "service": incident["alert"]["service"], "version": incident["plan"]["version"],
+                            "retention_days": incident["plan"]["retention_days"],
+                            "approved_at": incident["approval"]["timestamp"], "run_id": run["id"],
+                            "validation_status": "sandbox-tested and reviewer-approved"})
+    return records
 
-    def __init__(self, path):
-        self.path = Path(path)
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        with self.connection() as db, db:
-            db.execute("CREATE TABLE IF NOT EXISTS incidents (id TEXT PRIMARY KEY, body TEXT NOT NULL)")
 
-    def connection(self):
-        return closing(sqlite3.connect(self.path, timeout=25))
-
-    def list(self):
-        with self.connection() as db:
-            return [json.loads(row[0]) for row in db.execute("SELECT body FROM incidents ORDER BY rowid DESC")]
-
-    def get(self, id):
-        with self.connection() as db:
-            return self.read(db, id)
-
-    def read(self, db, id):
-        row = db.execute("SELECT body FROM incidents WHERE id = ?", (id,)).fetchone()
-        if row is None:
-            raise WorkflowError("Incident was not found.", 404)
-        return json.loads(row[0])
-
-    def create(self, alert):
-        incident = new_incident(alert)
-        with self.connection() as db, db:
-            db.execute("BEGIN IMMEDIATE")
-            previous = db.execute("SELECT body FROM incidents WHERE id = ?", (incident["id"],)).fetchone()
-            if previous:
-                saved = json.loads(previous[0])
-                if saved["alert"] != alert:
-                    raise WorkflowError("Alert ID already exists with different attributes.")
-                return saved, False
-            db.execute("INSERT INTO incidents VALUES (?, ?)", (incident["id"], json.dumps(incident)))
-        return incident, True
-
-    def change(self, id, perform):
-        with self.connection() as db, db:
-            db.execute("BEGIN IMMEDIATE")
-            incident = self.read(db, id)
-            perform(incident)
-            db.execute("UPDATE incidents SET body = ? WHERE id = ?", (json.dumps(incident), id))
-            return incident
-
-    def knowledge(self):
-        records = []
-        for incident in self.list():
-            if incident["status"] == "approved":
-                run = approved_run(incident)
-                records.append({"id": incident["id"], "title": incident["rca"]["summary"],
-                                "service": incident["alert"]["service"], "version": incident["plan"]["version"],
-                                "retention_days": incident["plan"]["retention_days"],
-                                "approved_at": incident["approval"]["timestamp"], "run_id": run["id"],
-                                "validation_status": "sandbox-tested and reviewer-approved"})
-        return records
 
 
 def advance(incident, expected_status, history, vector_ranker=None):
