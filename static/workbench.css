@@ -13,6 +13,7 @@ body { margin: 0; color: var(--text); background: var(--background); font: 16px/
 .wrap { max-width: 1200px; padding-inline: clamp(16px, 4vw, 42px); margin-inline: auto; }
 .mast { background: #131b23; border-bottom: 1px solid var(--line); }
 .mast-inner { display: flex; justify-content: space-between; align-items: center; min-height: 68px; gap: 12px; }
+.mast-status { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; }
 .brand { color: var(--text); text-decoration: none; font-size: 1.14rem; font-weight: 750; letter-spacing: -.03em; }
 .mode, .pill { color: var(--accent); border: 1px solid #518b77; padding: 4px 10px; border-radius: 99px; font-size: .78rem; white-space: nowrap; }
 .hero { display: flex; justify-content: space-between; align-items: end; gap: 18px; flex-wrap: wrap; padding: 48px 0 28px; }

@@ -1,5 +1,6 @@
 """Bounded retrieval and optional local Ollama assessment."""
 
+import hashlib
 import json
 import math
 import os
@@ -45,10 +46,21 @@ def lexical_rank(query, documents):
     return sorted(range(len(scores)), key=lambda index: -scores[index])
 
 
-def dense_rank(query, documents, model):
-    vectors = ollama("embed", {"model": model, "input": [query, *documents]}, timeout=5)["embeddings"]
-    if len(vectors) != len(documents) + 1:
+def get_embeddings(texts, model):
+    vectors = ollama("embed", {"model": model, "input": texts}, timeout=5)["embeddings"]
+    if len(vectors) != len(texts):
         raise ValueError("Incomplete embeddings")
+    width = len(vectors[0])
+    if not width or any(
+        len(vector) != width or not all(math.isfinite(value) for value in vector)
+        or not math.hypot(*vector) for vector in vectors
+    ):
+        raise ValueError("Invalid embedding")
+    return vectors
+
+
+def dense_rank(query, documents, model):
+    vectors = get_embeddings([query, *documents], model)
     reference = vectors[0]
     norm = math.hypot(*reference)
     scores = []
@@ -60,22 +72,38 @@ def dense_rank(query, documents, model):
     return sorted(range(len(scores)), key=lambda index: -scores[index])
 
 
-def retrieve(evidence, runbook, records, service):
+def hashed_embedding(text):
+    vector = [0.0] * 256
+    for token in tokens(text):
+        bucket = hashlib.sha256(token.encode()).digest()[0]
+        vector[bucket] += 1.0
+    if not any(vector):
+        raise ValueError("Cannot embed empty text.")
+    return vector
+
+
+def retrieve(evidence, runbook, records, service, vector_ranker=None):
     candidates = [runbook, *[record for record in records[:20] if record["service"] == service]]
     query = " ".join(item["summary"] for item in evidence)
     documents = [" ".join((record["service"], record["title"], record.get("terms", "")))
                  for record in candidates]
     ranking = lexical_rank(query, documents)
     mode = "lexical"
-    if model := os.environ.get("RCA_OLLAMA_EMBED_MODEL"):
+    model = os.environ.get("RCA_OLLAMA_EMBED_MODEL")
+    if model or vector_ranker:
         try:
-            ranks = [ranking, dense_rank(query, documents, model)]
+            if vector_ranker:
+                vector_order = vector_ranker(query, documents, model)
+                mode = "hybrid lexical and pgvector" if model else "hybrid lexical and pgvector (token vectors)"
+            else:
+                vector_order = dense_rank(query, documents, model)
+                mode = "hybrid lexical and dense"
+            ranks = [ranking, vector_order]
             scores = Counter()
             for rank in ranks:
                 for position, id in enumerate(rank, 1):
                     scores[id] += 1 / (60 + position)
             ranking = sorted(ranking, key=lambda index: -scores[index])
-            mode = "hybrid lexical and dense"
         except (OSError, ValueError, TypeError, KeyError, ArithmeticError):
             mode = "lexical fallback"
     return [{key: value for key, value in candidates[index].items() if key != "terms"}

@@ -4,6 +4,7 @@
 !sandbox.py
 !sandbox_service.py
 !knowledge.py
+!postgres_store.py
 !requirements.txt
 !templates/
 !templates/**

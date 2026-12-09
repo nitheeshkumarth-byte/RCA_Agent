@@ -1,20 +1,37 @@
 services:
   workbench:
     build: .
-    command: ["python", "-c", "from app import create_app; create_app().run(host='0.0.0.0', port=5080)"]
+    command: ["python", "-m", "uvicorn", "app:create_app", "--factory", "--host", "0.0.0.0", "--port", "5080"]
     ports: ["127.0.0.1:5080:5080"]
     environment:
-      - RCA_DB=/state/incidents.sqlite3
+      - RCA_DATABASE_URL=dbname=incident_workbench
+      - PGHOST=database
+      - PGUSER=workbench
+      - PGPASSWORD=${RCA_POSTGRES_PASSWORD:-rca-local-demo}
       - RCA_SANDBOX_URL=http://sandbox:8090/run
       - RCA_WEBHOOK_TOKEN
-    volumes: ["incidents:/state"]
-    networks: [console, worker]
+    networks: [console, worker, database]
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     depends_on:
       sandbox:
         condition: service_healthy
+      database:
+        condition: service_healthy
+  database:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: incident_workbench
+      POSTGRES_USER: workbench
+      POSTGRES_PASSWORD: ${RCA_POSTGRES_PASSWORD:-rca-local-demo}
+    networks: [database]
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "workbench", "-d", "incident_workbench"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
   sandbox:
     build: .
     command: ["python", "sandbox_service.py"]
@@ -37,5 +54,7 @@ networks:
   console:
   worker:
     internal: true
+  database:
+    internal: true
 volumes:
-  incidents:
+  postgres-data:

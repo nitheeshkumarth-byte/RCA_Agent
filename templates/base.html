@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Incident Workbench{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='workbench.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', path='workbench.css') }}">
 </head>
 <body>
   <header class="mast"><div class="wrap mast-inner">
     <a class="brand" href="{{ url_for('index') }}">Incident Workbench</a>
-    <span class="mode">Sandbox only</span>
+    <div class="mast-status"><small>{{ request.app.state.storage_label }}</small><span class="mode">Sandbox only</span></div>
   </div></header>
   <main class="wrap">{% block content %}{% endblock %}</main>
 </body>

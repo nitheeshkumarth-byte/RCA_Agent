@@ -160,7 +160,18 @@ def approved_run(incident):
     raise WorkflowError("An exact, tested approval is required before export.")
 
 
+def new_incident(alert):
+    incident = {"id": alert["id"], "alert": alert, "status": "received",
+                "evidence": [], "rca": None, "retrieval": [], "plan": None, "plans": [],
+                "runs": [], "approval": None, "timeline": [], "collection_attempts": 0}
+    event(incident, "Alert received.")
+    return incident
+
+
 class Store:
+    backend = "sqlite"
+    vector_ranker = None
+
     def __init__(self, path):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -185,10 +196,7 @@ class Store:
         return json.loads(row[0])
 
     def create(self, alert):
-        incident = {"id": alert["id"], "alert": alert, "status": "received",
-                    "evidence": [], "rca": None, "retrieval": [], "plan": None, "plans": [],
-                    "runs": [], "approval": None, "timeline": [], "collection_attempts": 0}
-        event(incident, "Alert received.")
+        incident = new_incident(alert)
         with self.connection() as db, db:
             db.execute("BEGIN IMMEDIATE")
             previous = db.execute("SELECT body FROM incidents WHERE id = ?", (incident["id"],)).fetchone()
@@ -221,7 +229,7 @@ class Store:
         return records
 
 
-def advance(incident, expected_status, history):
+def advance(incident, expected_status, history, vector_ranker=None):
     status = incident["status"]
     if status != expected_status:
         raise WorkflowError("Incident state changed. Refresh before continuing.")
@@ -248,7 +256,7 @@ def advance(incident, expected_status, history):
     elif status == "diagnosed":
         current_service = incident["alert"]["service"]
         incident["retrieval"], incident["retrieval_mode"] = retrieve(
-            incident["evidence"], RUNBOOK, history, current_service
+            incident["evidence"], RUNBOOK, history, current_service, vector_ranker
         )
         incident["plan"] = make_plan(incident, 7, 1)
         incident["plans"].append(incident["plan"])

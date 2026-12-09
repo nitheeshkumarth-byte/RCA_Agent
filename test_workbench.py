@@ -10,6 +10,8 @@ from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZipFile
 
+from fastapi.testclient import TestClient
+
 from app import create_app
 from knowledge import assess, retrieve
 from workflow import RUNBOOK, now
@@ -27,29 +29,27 @@ class WorkbenchTest(unittest.TestCase):
         self.restart()
 
     def restart(self):
-        app = create_app(self.db)
-        app.testing = True
-        self.client = app.test_client()
-        self.assertEqual(self.client.get("/").status_code, 200)
-        with self.client.session_transaction() as cookie:
-            self.csrf = cookie["csrf"]
+        self.client = TestClient(create_app(self.db), base_url="http://localhost", follow_redirects=False)
+        page = self.client.get("/")
+        self.assertEqual(page.status_code, 200)
+        self.csrf = page.text.split('name="csrf" value="', 1)[1].split('"', 1)[0]
 
     def demo(self, scenario="payment_outage"):
         response = self.client.post("/demo", data={"scenario": scenario, "csrf": self.csrf})
         self.assertEqual(response.status_code, 303)
-        self.url = response.location
+        self.url = response.headers["location"]
         return self.state()
 
     def state(self):
         response = self.client.get(self.url, headers={"Accept": "application/json"})
         self.assertEqual(response.status_code, 200)
-        return response.get_json()
+        return response.json()
 
     def advance(self, status, expected=200):
         response = self.client.post(self.url + "/advance", json={"status": status},
                                     headers={"X-CSRF-Token": self.csrf})
         self.assertEqual(response.status_code, expected)
-        return response.get_json()
+        return response.json()
 
     def review(self, incident, action, expected=200, **data):
         plan = incident["plan"]
@@ -57,7 +57,7 @@ class WorkbenchTest(unittest.TestCase):
                    "run_id": incident["runs"][-1]["id"], **data}
         response = self.client.post(self.url + "/review", json=payload, headers={"X-CSRF-Token": self.csrf})
         self.assertEqual(response.status_code, expected)
-        return response.get_json()
+        return response.json()
 
     def start_review(self):
         self.demo()
@@ -86,13 +86,13 @@ class WorkbenchTest(unittest.TestCase):
         self.restart()
         artifact = self.client.get(self.url + "/package")
         self.assertEqual(artifact.status_code, 200)
-        with ZipFile(io.BytesIO(artifact.data)) as archive:
+        with ZipFile(io.BytesIO(artifact.content)) as archive:
             manifest = json.loads(archive.read("approved-plan.json"))
             self.assertEqual(manifest["plan"], approved["plan"])
             self.assertEqual(manifest["sandbox_run"]["id"], approved["approval"]["run_id"])
             self.assertEqual(hashlib.sha256(archive.read("sandbox_reproduction.py")).hexdigest(),
                              approved["plan"]["worker_hash"])
-        self.assertIn(b"sandbox-tested and reviewer-approved", self.client.get("/").data)
+        self.assertIn(b"sandbox-tested and reviewer-approved", self.client.get("/").content)
 
     def test_failed_retest_cannot_be_approved(self):
         original = self.start_review()
@@ -122,6 +122,10 @@ class WorkbenchTest(unittest.TestCase):
         self.assertEqual(len(result["runs"]), 1)
 
     def test_webhook_authentication_validation_and_deduplication(self):
+        schema = self.client.get("/openapi.json")
+        self.assertEqual(schema.status_code, 200)
+        self.assertIn("post", schema.json()["paths"]["/investigate"])
+        self.assertEqual(self.client.post("/demo", content=b"x" * 16_385).status_code, 413)
         alert = {"id": "PAY-WEBHOOK", "host": "zabbix-lab", "service": "payments",
                  "severity": "critical", "timestamp": now(), "scenario": "payment_outage"}
         self.assertEqual(self.client.post("/investigate", json=alert).status_code, 401)
@@ -130,10 +134,10 @@ class WorkbenchTest(unittest.TestCase):
                                           headers=headers).status_code, 400)
         created = self.client.post("/investigate", json=alert, headers=headers)
         self.assertEqual(created.status_code, 201)
-        self.assertEqual(created.get_json()["status"], "review")
+        self.assertEqual(created.json()["status"], "review")
         duplicate = self.client.post("/investigate", json=alert, headers=headers)
         self.assertEqual(duplicate.status_code, 200)
-        self.assertEqual(duplicate.get_json()["runs"], created.get_json()["runs"])
+        self.assertEqual(duplicate.json()["runs"], created.json()["runs"])
         self.assertEqual(self.client.post("/investigate", json={**alert, "severity": "warning"},
                                           headers=headers).status_code, 409)
         self.assertEqual(self.client.post("/demo", data={"scenario": "payment_outage"}).status_code, 403)

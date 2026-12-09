@@ -2,14 +2,20 @@
 
 A local proof of concept for investigating a payment outage, testing remediation in a disposable sandbox, and handing the exact approved revision to operations.
 
-## Run locally
+## Run FastAPI with PostgreSQL and pgvector
 
-From this directory with Python 3.11 or newer:
+From this directory with Docker Compose:
+
+    docker compose up --build
+
+Open <http://127.0.0.1:5080/>. FastAPI's interactive API documentation is at <http://127.0.0.1:5080/docs>. PostgreSQL stores incidents, reviewer decisions, and sandbox history in the `postgres-data` volume. pgvector stores document vectors and ranks reference runbooks and approved incidents by cosine distance. The default token vectors require no model download. Optional Ollama embeddings add semantic retrieval in a host-run workbench.
+
+To run FastAPI directly with an existing PostgreSQL server, install the dependencies and set `RCA_DATABASE_URL` to that database's connection string. The database must have pgvector available. If the app role cannot create extensions, have the database owner run `CREATE EXTENSION vector` before launch.
 
     python -m pip install -r requirements.txt
     python app.py
 
-Open <http://127.0.0.1:5080/>. State and review history are stored in `.rca/incidents.sqlite3`. Stop and restart the server to resume an incident. Refresh the browser after restart to obtain a new local reviewer session.
+With no `RCA_DATABASE_URL`, this command uses the existing SQLite demo store at `.rca/incidents.sqlite3`. To copy that history into a configured PostgreSQL database, run `python postgres_store.py .rca/incidents.sqlite3`. The import keeps the source intact and rolls back rather than overwriting conflicting incident IDs.
 
 ### Demonstrate the main workflow
 
@@ -21,26 +27,24 @@ Open <http://127.0.0.1:5080/>. State and review history are stored in `.rca/inci
 
 Use **30 days** for a failed retest, then reject with a reason to show escalation. Use **Missing evidence** to show bounded collection retries and escalation before planning.
 
-## Containerized sandbox
+## Sandbox worker
 
-    docker compose up --build
-
-Use the same console URL. Docker Compose runs the reviewer console and sandbox worker in separate containers. The worker has an internal network, a read-only root filesystem, temporary fixture storage, and resource limits. The console stores workflow state in a named volume. Both execution modes accept the same fixed runbook and retention choices.
+Compose runs FastAPI, the PostgreSQL state store, and the sandbox worker separately. The worker has an internal network, a read-only root filesystem, temporary fixture storage, and resource limits. It uses a disposable SQLite payment fixture to reproduce the storage failure. Both execution modes accept the same fixed runbook and retention choices.
 
 ## Optional local model
 
 Set `RCA_OLLAMA_MODEL` to the name of an installed model in an Ollama server running on loopback port 11434. This enables a structured model assessment with evidence IDs. Set `RCA_OLLAMA_EMBED_MODEL` to an installed embedding model such as `bge-m3` to add dense ranking alongside lexical retrieval. The console records the retrieval mode. Evidence correlation and plan policy use deterministic rules so the demo also runs without Ollama.
 
-These settings apply when running the workbench directly on the host. The supplied Compose setup runs the deterministic path.
+These settings apply when running the workbench directly on the host. Compose uses local token vectors by default.
 
 ## API and implementation
 
 - `POST /investigate` accepts `id`, `host`, `service` (`payments`), `severity`, `timestamp` with timezone, and `scenario` (`payment_outage` or `missing_evidence`). Enable it by setting `RCA_WEBHOOK_TOKEN` before startup, and send the token in the `Authorization: Bearer …` header. The webhook runs the workflow through sandbox review or escalation. Identical deliveries resume existing state without repeating completed stages.
 - `GET /incidents/{id}` serves the console and returns state JSON with `Accept: application/json`.
-- `POST /incidents/{id}/advance` and `POST /incidents/{id}/review` use transactional SQLite state. JSON calls use the browser session cookie and its `X-CSRF-Token`. A decision must match the plan version, digest, and sandbox run ID.
+- `POST /incidents/{id}/advance` and `POST /incidents/{id}/review` update incident state transactionally. JSON calls use the browser session cookie and its `X-CSRF-Token`. A decision must match the plan version, digest, and sandbox run ID.
 - `GET /incidents/{id}/package` exports the approved handoff. The package includes the exact worker source verified for that run.
 
-This PoC uses the technical design's Flask, SQLite, and restricted Python alternatives. The default evidence source is the measurement fixture. The webhook accepts normalized alerts. Direct monitoring MCP adapters, LangGraph orchestration, PostgreSQL and pgvector are integration work. The local reviewer is the operator with access to this loopback-only server.
+The default evidence source is the measurement fixture. The webhook accepts normalized alerts. Direct monitoring MCP adapters and LangGraph orchestration are integration work. The local reviewer is the operator with access to this loopback-only server.
 
 ## Verify
 

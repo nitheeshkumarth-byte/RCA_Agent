@@ -8,10 +8,17 @@ import re
 import secrets
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import parse_qsl
 from uuid import uuid4
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from flask import Flask, abort, jsonify, redirect, render_template, request, send_file, session, url_for
+import uvicorn
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from starlette.middleware.sessions import SessionMiddleware
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from sandbox import RETENTION
 from workflow import Store, WorkflowError, active_run, advance, approved_run, now, review
@@ -22,6 +29,42 @@ STAGES = [
     ("planned", "Plan"), ("review", "Sandbox & review"), ("approved", "Handoff"),
 ]
 STATUSES = {**dict(STAGES), "rejected": "Rejected", "escalated": "Escalated"}
+ROOT = Path(__file__).resolve().parent
+TEMPLATES = Jinja2Templates(directory=str(ROOT / "templates"))
+MAX_BODY = 16_384
+
+
+def is_json(request):
+    mimetype = request.headers.get("content-type", "").partition(";")[0].strip().lower()
+    return mimetype == "application/json" or (mimetype.startswith("application/") and mimetype.endswith("+json"))
+
+
+async def read_payload(request: Request):
+    body = bytearray()
+    async for chunk in request.stream():
+        if len(body) + len(chunk) > MAX_BODY:
+            raise HTTPException(413, "Request body is too large.")
+        body.extend(chunk)
+    try:
+        if is_json(request):
+            return json.loads(body)
+        return dict(parse_qsl(body.decode("utf-8"), keep_blank_values=True))
+    except ValueError:
+        return None
+
+
+def wants_json(request):
+    ranked = []
+    for index, entry in enumerate(request.headers.get("accept", "").split(",")):
+        media, _, params = entry.strip().partition(";")
+        match = re.search(r"(?:^|;)\s*q=([0-9.]+)(?:;|$)", params)
+        try:
+            quality = float(match[1]) if match else 1
+        except ValueError:
+            continue
+        if 0 < quality <= 1:
+            ranked.append((quality, -index, media.lower()))
+    return bool(ranked) and max(ranked)[2] == "application/json"
 
 
 def validated_alert(value):
@@ -95,112 +138,133 @@ def export_package(incident):
 
 
 def create_app(db_path=None):
-    app = Flask(__name__)
-    app.config.update(SECRET_KEY=secrets.token_hex(32), SESSION_COOKIE_SAMESITE="Strict",
-                      MAX_CONTENT_LENGTH=16_384, TRUSTED_HOSTS=["localhost", "127.0.0.1", "[::1]"])
-    store = Store(db_path or os.environ.get("RCA_DB", Path(__file__).parent / ".rca" / "incidents.sqlite3"))
+    app = FastAPI(title="Incident Workbench", redoc_url=None)
+    app.add_middleware(SessionMiddleware, secret_key=secrets.token_hex(32), same_site="strict")
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+    app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
+    database_url = os.environ.get("RCA_DATABASE_URL")
+    if db_path is None and database_url:
+        from postgres_store import PostgresStore
+
+        store = PostgresStore(database_url)
+    else:
+        store = Store(db_path or os.environ.get("RCA_DB", ROOT / ".rca" / "incidents.sqlite3"))
+    app.state.storage_label = "PostgreSQL + pgvector" if store.backend == "postgresql" else "SQLite local demo"
     webhook_token = os.environ.get("RCA_WEBHOOK_TOKEN", "")
 
-    @app.after_request
-    def protect(response):
+    @app.middleware("http")
+    async def protect(request, call_next):
+        response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["Content-Security-Policy"] = (
-            "default-src 'none'; style-src 'self'; script-src 'self'; form-action 'self'; "
-            "base-uri 'none'; frame-ancestors 'none'"
-        )
+        if request.url.path not in {"/docs", "/docs/oauth2-redirect"}:
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'none'; style-src 'self'; script-src 'self'; form-action 'self'; "
+                "base-uri 'none'; frame-ancestors 'none'"
+            )
         return response
 
-    @app.errorhandler(WorkflowError)
-    def handle_error(error):
-        if request.is_json or request.path == "/investigate":
-            return jsonify(error=error.args[0]), error.status
-        return render_template("error.html", error=error.args[0]), error.status
+    @app.exception_handler(WorkflowError)
+    def handle_error(request, error):
+        if is_json(request) or wants_json(request) or request.url.path == "/investigate":
+            return JSONResponse({"error": str(error)}, status_code=error.status)
+        return TEMPLATES.TemplateResponse(request, "error.html", {"error": str(error)}, status_code=error.status)
 
-    def csrf():
-        if "csrf" not in session:
-            session["csrf"] = secrets.token_urlsafe(24)
-        return session["csrf"]
+    def csrf(request):
+        if "csrf" not in request.session:
+            request.session["csrf"] = secrets.token_urlsafe(24)
+        return request.session["csrf"]
 
-    def authorize_write():
-        token = request.headers.get("X-CSRF-Token", "") if request.is_json else request.form.get("csrf", "")
-        if not session.get("csrf") or not hmac.compare_digest(session["csrf"].encode(), token.encode()):
-            abort(403)
+    def authorize_write(request, data):
+        token = request.headers.get("X-CSRF-Token", "") if is_json(request) else (data or {}).get("csrf", "")
+        if not request.session.get("csrf") or not hmac.compare_digest(request.session["csrf"].encode(), token.encode()):
+            raise HTTPException(403, "Invalid reviewer session token.")
 
-    @app.get("/")
-    def index():
-        return render_template("index.html", incidents=store.list(), statuses=STATUSES,
-                               knowledge=store.knowledge(), csrf=csrf())
+    @app.get("/", response_class=HTMLResponse)
+    def index(request: Request):
+        return TEMPLATES.TemplateResponse(request, "index.html", {
+            "incidents": store.list(), "statuses": STATUSES, "knowledge": store.knowledge(), "csrf": csrf(request)
+        })
 
-    @app.post("/demo")
-    def demo():
-        authorize_write()
+    @app.post("/demo", status_code=303, response_class=RedirectResponse)
+    def demo(request: Request, data=Depends(read_payload)):
+        if not isinstance(data, dict):
+            raise WorkflowError("Expected a demo scenario.", 400)
+        authorize_write(request, data)
         alert = validated_alert({"id": "PAY-" + uuid4().hex[:10].upper(), "host": "local-demo",
                                  "service": "payments", "severity": "critical", "timestamp": now(),
-                                 "scenario": request.form.get("scenario")})
+                                 "scenario": data.get("scenario")})
         store.create(alert)
-        return redirect(url_for("detail", incident_id=alert["id"]), 303)
+        return RedirectResponse(request.url_for("detail", incident_id=alert["id"]), 303)
 
     @app.post("/investigate")
-    def investigate():
+    def investigate(request: Request, data=Depends(read_payload)):
         authorization = request.headers.get("Authorization", "")
         if not authorization.startswith("Bearer ") or not webhook_token or not hmac.compare_digest(
             webhook_token.encode(), authorization[7:].encode()
         ):
-            return jsonify(error="A valid webhook bearer token is required."), 401
-        alert = validated_alert(request.get_json(silent=True))
+            return JSONResponse({"error": "A valid webhook bearer token is required."}, status_code=401)
+        alert = validated_alert(data if is_json(request) else None)
         incident, created = store.create(alert)
         history = store.knowledge()
         automatic_states = {"received", "collected", "diagnosed", "planned"}
 
         def process_current_stage(item):
             if item["status"] in automatic_states:
-                advance(item, item["status"], history)
+                advance(item, item["status"], history, store.vector_ranker)
 
         for _ in automatic_states:
             if incident["status"] not in automatic_states:
                 break
             incident = store.change(incident["id"], process_current_stage)
-        return jsonify(incident), 201 if created else 200
+        return JSONResponse(incident, status_code=201 if created else 200)
 
-    @app.get("/incidents/<incident_id>")
-    def detail(incident_id):
+    @app.get("/incidents/{incident_id}", response_class=HTMLResponse)
+    def detail(request: Request, incident_id: str):
         incident = store.get(incident_id)
-        if request.accept_mimetypes.best == "application/json":
-            return jsonify(incident)
-        return render_template("incident.html", i=incident, history=incident["runs"],
-                               run=active_run(incident), stages=STAGES, statuses=STATUSES,
-                               retentions=RETENTION, csrf=csrf())
+        if wants_json(request):
+            return JSONResponse(incident)
+        return TEMPLATES.TemplateResponse(request, "incident.html", {
+            "i": incident, "history": incident["runs"], "run": active_run(incident), "stages": STAGES,
+            "statuses": STATUSES, "retentions": RETENTION, "csrf": csrf(request)
+        })
 
-    @app.post("/incidents/<incident_id>/advance")
-    def next_stage(incident_id):
-        authorize_write()
-        data = request.get_json(silent=True) if request.is_json else request.form
-        if not hasattr(data, "get"):
+    @app.post("/incidents/{incident_id}/advance")
+    def next_stage(request: Request, incident_id: str, data=Depends(read_payload)):
+        authorize_write(request, data)
+        if not isinstance(data, dict):
             raise WorkflowError("Expected a workflow state.", 400)
         history = store.knowledge()
-        incident = store.change(incident_id, lambda item: advance(item, data.get("status"), history))
-        return jsonify(incident) if request.is_json else redirect(url_for("detail", incident_id=incident_id), 303)
+        incident = store.change(
+            incident_id, lambda item: advance(item, data.get("status"), history, store.vector_ranker)
+        )
+        if is_json(request):
+            return JSONResponse(incident)
+        return RedirectResponse(request.url_for("detail", incident_id=incident_id), 303)
 
-    @app.post("/incidents/<incident_id>/review")
-    def decide(incident_id):
-        authorize_write()
-        data = request.get_json(silent=True) if request.is_json else request.form.to_dict()
+    @app.post("/incidents/{incident_id}/review")
+    def decide(request: Request, incident_id: str, data=Depends(read_payload)):
+        authorize_write(request, data)
         fields = decision_fields(data)
         incident = store.change(incident_id, lambda item: review(item, *fields))
-        return jsonify(incident) if request.is_json else redirect(url_for("detail", incident_id=incident_id), 303)
+        if is_json(request):
+            return JSONResponse(incident)
+        return RedirectResponse(request.url_for("detail", incident_id=incident_id), 303)
 
-    @app.get("/incidents/<incident_id>/package")
-    def package(incident_id):
-        return send_file(export_package(store.get(incident_id)), mimetype="application/zip", as_attachment=True,
-                         download_name=f"{incident_id}-approved-handoff.zip")
+    @app.get("/incidents/{incident_id}/package")
+    def package(incident_id: str):
+        artifact = export_package(store.get(incident_id))
+        return Response(artifact.getvalue(), media_type="application/zip", headers={
+            "Content-Disposition": f'attachment; filename="{incident_id}-approved-handoff.zip"'
+        })
 
     @app.get("/health")
     def health():
-        return jsonify(status="ok", mode="sandbox-only")
+        return {"status": "ok", "mode": "sandbox-only", "database": store.backend,
+                "pgvector": store.backend == "postgresql"}
 
     return app
 
 
 if __name__ == "__main__":
-    create_app().run(host="127.0.0.1", port=int(os.environ.get("RCA_PORT", "5080")), debug=False)
+    uvicorn.run(create_app(), host="127.0.0.1", port=int(os.environ.get("RCA_PORT", "5080")))

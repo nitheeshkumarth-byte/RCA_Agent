@@ -23,7 +23,7 @@
   </details>
   <details>
     <summary>Investigation tools and evidence</summary>
-    <p>The proposed architecture uses PostgreSQL and live monitoring. This build measures the equivalent outage in a disposable SQLite fixture.</p>
+    <p>The demo measures the outage in a disposable SQLite payment fixture. A separate PostgreSQL database stores incident and review state when the workbench uses PostgreSQL + pgvector.</p>
     <table class="comparison">
       <thead><tr><th scope="col">Tool</th><th scope="col">Evidence or role</th><th scope="col">In this build</th></tr></thead>
       <tbody>
@@ -32,8 +32,8 @@
         ("Graylog", "Database errors such as “No space left on device”", "SQLite write probe reports SQLITE_FULL"),
         ("PCP", "Disk I/O and system metrics", "Proposed integration"),
         ("Grafana", "Storage usage trends", "Proposed integration"),
-        ("RAG", "Runbooks and prior approved incidents", "Available. Optional Ollama embeddings add dense ranking."),
-        ("LangGraph", "Investigation and review orchestration", "Proposed integration. The local workflow tracks state in SQLite."),
+        ("RAG", "Runbooks and prior approved incidents", "Lexical search and pgvector similarity in PostgreSQL mode. Optional Ollama embeddings add semantic ranking."),
+        ("LangGraph", "Investigation and review orchestration", "Proposed integration. FastAPI coordinates the current workflow."),
         ("LLM", "Summarizes evidence and can suggest corrective actions", "Optional Ollama evidence summary. The corrective plan uses a fixed runbook.")
       ] %}
       <tr><th scope="row">{{ name }}</th><td>{{ role }}</td><td>{{ status }}</td></tr>
