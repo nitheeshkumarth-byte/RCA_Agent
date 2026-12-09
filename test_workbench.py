@@ -5,6 +5,7 @@ import io
 import json
 import os
 import unittest
+from contextlib import ExitStack
 from unittest.mock import patch
 from uuid import uuid4
 from zipfile import ZipFile
@@ -34,6 +35,8 @@ class WorkbenchTest(unittest.TestCase):
         env.start()
         self.addCleanup(env.stop)
         self.db = make_conninfo(dsn, options=f"-csearch_path={schema},public")
+        self.clients = ExitStack()
+        self.addCleanup(self.clients.close)
         self.restart()
 
     @staticmethod
@@ -42,10 +45,10 @@ class WorkbenchTest(unittest.TestCase):
             db.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(schema)))
 
     def restart(self):
-        if hasattr(self, "client"):
-            self.client.close()
-        self.client = TestClient(create_app(self.db), base_url="http://localhost", follow_redirects=False)
-        self.addCleanup(self.client.close)
+        self.clients.close()
+        self.client = self.clients.enter_context(
+            TestClient(create_app(self.db), base_url="http://localhost", follow_redirects=False)
+        )
         session = self.client.get("/session")
         self.assertEqual(session.status_code, 200)
         self.csrf = session.json()["csrf"]
@@ -75,12 +78,35 @@ class WorkbenchTest(unittest.TestCase):
         self.assertEqual(response.status_code, expected)
         return response.json()
 
-    def start_review(self):
-        self.demo()
+    def start_review(self, scenario="payment_outage"):
+        self.demo(scenario)
         for stage in ("received", "collected", "diagnosed", "planned"):
             current = self.advance(stage)
             self.assertEqual(self.client.get(self.url).status_code, 200)
         return current
+
+    def test_sandbox_scenarios_can_be_revised_and_exported(self):
+        for scenario, before_key, broken, corrected, ineffective in (
+            ("payment_lock", "db_code", "55P03", "00000", "keep_open"),
+            ("payment_lookup", "scan", "Seq Scan", "Index Scan", "creation"),
+            ("payment_permissions", "db_code", "42501", "00000", "read_only"),
+            ("payment_schema", "db_code", "42703", "00000", "note_column"),
+        ):
+            with self.subTest(scenario=scenario):
+                tested = self.start_review(scenario)
+                self.assertEqual(tested["runs"][-1]["before"][before_key], broken)
+                self.assertEqual(tested["runs"][-1]["after"][before_key], corrected)
+                self.assertTrue(tested["runs"][-1]["passed"])
+                self.review(tested, "edit", expected=400, option="arbitrary-action")
+                self.review(tested, "edit", option=ineffective)
+                failed = self.advance("planned")
+                self.assertFalse(failed["runs"][-1]["passed"])
+                self.review(failed, "approve", expected=409)
+                self.review(failed, "edit", option=tested["plan"]["option"])
+                recovered = self.advance("planned")
+                self.assertTrue(recovered["runs"][-1]["passed"])
+                self.review(recovered, "approve")
+                self.assertEqual(self.client.get(self.url + "/package").status_code, 200)
 
     def test_revised_handoff_persists_and_exports_exact_worker(self):
         original = self.start_review()
@@ -153,7 +179,7 @@ class WorkbenchTest(unittest.TestCase):
                                           headers=headers).status_code, 400)
         created = self.client.post("/investigate", json=alert, headers=headers)
         self.assertEqual(created.status_code, 201)
-        self.assertEqual(created.json()["status"], "review")
+        self.assertEqual(created.json()["status"], "review", created.json()["timeline"])
         duplicate = self.client.post("/investigate", json=alert, headers=headers)
         self.assertEqual(duplicate.status_code, 200)
         self.assertEqual(duplicate.json()["runs"], created.json()["runs"])

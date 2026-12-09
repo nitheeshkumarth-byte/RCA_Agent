@@ -6,21 +6,22 @@ import json
 import os
 import re
 import secrets
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from uuid import uuid4
 from zipfile import ZIP_DEFLATED, ZipFile
 
 import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from postgres_store import PostgresStore
-from sandbox import RETENTION
-from workflow import WorkflowError, advance, approved_run, now, review
+from sandbox import OPTIONS, RETENTION
+from workflow import SCENARIOS, WorkflowError, advance, approved_run, now, review
 
-SCENARIOS = ("payment_outage", "missing_evidence")
 STAGES = [
     ("received", "Detect"), ("collected", "Investigate"), ("diagnosed", "Diagnose"),
     ("planned", "Plan"), ("review", "Sandbox & review"), ("approved", "Handoff"),
@@ -75,18 +76,18 @@ def decision_fields(data):
     if decision not in ("approve", "edit", "reject"):
         raise WorkflowError("Unknown review decision.", 400)
     numbers = [data.get("version")]
-    if decision == "edit":
+    if decision == "edit" and "retention_days" in data:
         numbers.append(data.get("retention_days"))
     if any(not re.fullmatch(r"[0-9]{1,8}", str(number)) for number in numbers):
         raise WorkflowError("Version and retention must be integers.", 400)
     version = int(numbers[0])
-    days = int(numbers[1]) if decision == "edit" else None
+    days = int(numbers[1]) if len(numbers) == 2 else None
     reason = data.get("reason", "")
     if not isinstance(reason, str) or len(reason) > 500:
         raise WorkflowError("Keep reviewer feedback within 500 characters.", 400)
     if decision == "reject" and not reason.strip():
         raise WorkflowError("Provide a reason for rejection.", 400)
-    return decision, version, data.get("plan_hash"), data.get("run_id"), reason.strip(), days
+    return decision, version, data.get("plan_hash"), data.get("run_id"), reason.strip(), days, data.get("option")
 
 
 def export_package(incident):
@@ -95,11 +96,12 @@ def export_package(incident):
                 "plan": incident["plan"], "approval": incident["approval"],
                 "sandbox_run": {key: value for key, value in run.items() if key != "reproduction_source"}}
     plan = incident["plan"]
+    setting = plan.get("option_label") or f'{plan.get("retention_days")}-day retention'
     guide = "\n".join([
         f"# Operations handoff for {incident['id']}", "", "Status: Sandbox-tested and reviewer-approved.",
         "Production resolution: unverified.", "", f"Probable cause: {plan['cause']}",
         f"Evidence: {', '.join(plan['evidence_ids'])}", f"Approved plan: v{plan['version']} ({plan['hash']})",
-        f"Sandbox run: {run['id']}", f"Retention: {plan['retention_days']} days.", "",
+        f"Sandbox run: {run['id']}", f"Remediation: {setting}", "",
         "## Preparation", *[f"- {item}" for item in plan["prerequisites"]],
         "## Sandbox-tested steps", *[f"- {item}" for item in plan["actions"]],
         "## Risk", *[f"- {item}" for item in plan["risks"]],
@@ -118,14 +120,25 @@ def export_package(incident):
     return result
 
 
+def get_store(request: Request) -> PostgresStore:
+    return request.app.state.store
+
+
 def create_app(database_url=None):
-    app = FastAPI(title="Incident Workbench", redoc_url=None)
+    @asynccontextmanager
+    async def lifespan(application: FastAPI):
+        dsn = database_url or os.environ.get("RCA_DATABASE_URL")
+        if not dsn:
+            raise RuntimeError(
+                "Set RCA_DATABASE_URL before starting FastAPI on the host, "
+                "or run 'docker compose up --build' for the complete stack. See README.md."
+            )
+        application.state.store = await run_in_threadpool(PostgresStore, dsn)
+        yield
+
+    app = FastAPI(title="Incident Workbench", redoc_url=None, lifespan=lifespan)
     app.add_middleware(SessionMiddleware, secret_key=secrets.token_hex(32), same_site="strict")
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "workbench"])
-    database_url = database_url or os.environ.get("RCA_DATABASE_URL")
-    if not database_url:
-        raise RuntimeError("RCA_DATABASE_URL must point to PostgreSQL with pgvector.")
-    store = PostgresStore(database_url)
     webhook_token = os.environ.get("RCA_WEBHOOK_TOKEN", "")
 
     @app.middleware("http")
@@ -162,13 +175,14 @@ def create_app(database_url=None):
         return {"api": "Incident Workbench", "docs": "/docs"}
 
     @app.get("/incidents")
-    def queue():
+    def queue(store: PostgresStore = Depends(get_store)):
         incidents = store.list()
         return {"incidents": [{key: item[key] for key in ("id", "alert", "status")} for item in incidents],
-                "knowledge": store.knowledge(), "stages": STAGES, "statuses": STATUSES, "retentions": RETENTION}
+                "knowledge": store.knowledge(), "stages": STAGES, "statuses": STATUSES, "retentions": RETENTION,
+                "scenarios": SCENARIOS, "options": OPTIONS}
 
     @app.post("/demo", status_code=201)
-    def demo(request: Request, data=Depends(read_payload)):
+    def demo(request: Request, data=Depends(read_payload), store: PostgresStore = Depends(get_store)):
         authorize_write(request)
         if not isinstance(data, dict):
             raise WorkflowError("Expected a demo scenario.", 400)
@@ -179,7 +193,7 @@ def create_app(database_url=None):
         return incident
 
     @app.post("/investigate")
-    def investigate(request: Request, data=Depends(read_payload)):
+    def investigate(request: Request, data=Depends(read_payload), store: PostgresStore = Depends(get_store)):
         authorization = request.headers.get("Authorization", "")
         if not authorization.startswith("Bearer ") or not webhook_token or not hmac.compare_digest(
             webhook_token.encode(), authorization[7:].encode()
@@ -201,11 +215,12 @@ def create_app(database_url=None):
         return JSONResponse(incident, status_code=201 if created else 200)
 
     @app.get("/incidents/{incident_id}")
-    def detail(incident_id: str):
+    def detail(incident_id: str, store: PostgresStore = Depends(get_store)):
         return store.get(incident_id)
 
     @app.post("/incidents/{incident_id}/advance")
-    def next_stage(request: Request, incident_id: str, data=Depends(read_payload)):
+    def next_stage(request: Request, incident_id: str, data=Depends(read_payload),
+                   store: PostgresStore = Depends(get_store)):
         authorize_write(request)
         if not isinstance(data, dict):
             raise WorkflowError("Expected a workflow state.", 400)
@@ -216,26 +231,29 @@ def create_app(database_url=None):
         return incident
 
     @app.post("/incidents/{incident_id}/review")
-    def decide(request: Request, incident_id: str, data=Depends(read_payload)):
+    def decide(request: Request, incident_id: str, data=Depends(read_payload),
+               store: PostgresStore = Depends(get_store)):
         authorize_write(request)
         fields = decision_fields(data)
         incident = store.change(incident_id, lambda item: review(item, *fields))
         return incident
 
     @app.get("/incidents/{incident_id}/package")
-    def package(incident_id: str):
+    def package(incident_id: str, store: PostgresStore = Depends(get_store)):
         artifact = export_package(store.get(incident_id))
         return Response(artifact.getvalue(), media_type="application/zip", headers={
             "Content-Disposition": f'attachment; filename="{incident_id}-approved-handoff.zip"'
         })
 
     @app.get("/health")
-    def health():
+    def health(store: PostgresStore = Depends(get_store)):
         return {"status": "ok", "mode": "sandbox-only", "database": store.backend,
                 "pgvector": store.backend == "postgresql"}
 
     return app
 
 
+app = create_app()
+
 if __name__ == "__main__":
-    uvicorn.run(create_app(), host="127.0.0.1", port=int(os.environ.get("RCA_PORT", "5080")))
+    uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("RCA_PORT", "5080")))

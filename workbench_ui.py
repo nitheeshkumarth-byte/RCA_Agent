@@ -10,7 +10,7 @@ API_URL = os.environ.get("RCA_API_URL", "http://127.0.0.1:5080")
 STEPS = {
     "received": ("Collect evidence", "Measure storage, database writes, payment availability, and backup age."),
     "collected": ("Correlate and diagnose", "Rank the possible causes against the measured evidence."),
-    "diagnosed": ("Propose remediation", "Find matches in the knowledge base and create a versioned archive plan."),
+    "diagnosed": ("Propose remediation", "Find matches in the knowledge base and create a versioned plan."),
     "planned": ("Check policy and run sandbox", "Test this revision against a fresh isolated PostgreSQL cluster."),
 }
 FLOW = """digraph outage {
@@ -43,7 +43,31 @@ def request(method, path, payload=None, *, binary=False):
         raise ApiError("The workbench API could not complete this request.") from error
 
 
-def scenario_guide():
+def scenario_guide(scenario="payment_outage"):
+    if scenario == "payment_lock":
+        st.subheader("Payment updates blocked by a database lock")
+        st.write("A maintenance transaction holds a lock on a payment row. A competing payment update times out with PostgreSQL SQLSTATE 55P03.")
+        st.write("Compare the failed write with a run that releases the lock. The sandbox checks that the write commits and an unrelated payment stays intact.")
+        return
+    if scenario == "payment_lookup":
+        st.subheader("Slow payment lookup from a missing index")
+        st.write("A reference lookup scans the payment table because its filter column has no index.")
+        st.write("Compare PostgreSQL query plans before and after adding an index. The sandbox checks it returns the same payment without scanning unrelated rows.")
+        return
+    if scenario == "payment_permissions":
+        st.subheader("Payment writes denied by missing permissions")
+        st.write("The application’s payment writer can connect to PostgreSQL, but the insert fails with SQLSTATE 42501.")
+        st.write("Test a grant limited to INSERT on the payment table. The sandbox checks the insert succeeds and the role still lacks update and delete privileges.")
+        return
+    if scenario == "payment_schema":
+        st.subheader("Payment deployment blocked by a missing column")
+        st.write("A deployed payment query expects an external reference column. The database schema lacks it, so PostgreSQL returns SQLSTATE 42703.")
+        st.write("Test the schema change and verify the new payment saves its reference while existing records stay intact.")
+        return
+    if scenario == "missing_evidence":
+        st.subheader("Missing evidence")
+        st.write("The alert arrives without usable evidence. The workbench retries collection and escalates when it cannot support a diagnosis.")
+        return
     st.subheader("Payment service outage due to database storage exhaustion")
     st.write("When the PostgreSQL storage volume fills, new payment transactions can no longer be written.")
     st.graphviz_chart(FLOW)
@@ -73,7 +97,7 @@ def scenario_guide():
 5. The fixture starts with retention disabled. A real investigation needs evidence about the cleanup job.""")
         st.write("Archive eligible backups, verify their checksums, retest database writes, and submit the plan for review. Approval generates an operations handoff.")
     with st.expander("Other incident scenarios"):
-        st.write("The workflow can be extended to CPU and memory exhaustion, connection failures, application crashes, configuration errors, failed deployments, and cascading failures. The current demo uses payment storage exhaustion and missing evidence.")
+        st.write("The demo selector also includes database locks, missing indexes, missing writer permissions, deployment schema mismatches, and missing evidence.")
 
 
 def timeline(item):
@@ -123,15 +147,19 @@ def analysis(item):
                 st.caption(", ".join(assessment["evidence_ids"]))
 
 
+def plan_option(plan):
+    return plan.get("option_label") or f'{plan.get("retention_days")}-day retention'
+
+
 def plan_details(item):
     plan = item["plan"]
     if not plan:
         st.info("A plan will appear after diagnosis.")
         return
     st.subheader(f'Plan v{plan["version"]}')
-    st.write(f'{plan["retention_days"]}-day retention · {plan["target"]}')
+    st.write(f'{plan_option(plan)} · {plan["target"]}')
     if len(item["plans"]) > 1:
-        st.caption(f'Previous retention: {item["plans"][-2]["retention_days"]} days')
+        st.caption(f'Previous option: {plan_option(item["plans"][-2])}')
     st.write(plan["expected"])
     st.code(plan["hash"], language="text")
     for title, key in (("Actions", "actions"), ("Prerequisites", "prerequisites"),
@@ -153,7 +181,7 @@ def sandbox_results(item):
         with st.expander(f'Plan v{run["version"]} · {verdict}', expanded=offset == 0):
             if run.get("execution_backend"):
                 st.caption(run["execution_backend"])
-            if "before" in run:
+            if "disk_percent" in run.get("before", {}):
                 before, after = run["before"], run["after"]
                 left, right = st.columns(2)
                 left.metric("Disk before", f'{before["disk_percent"]}%')
@@ -169,9 +197,13 @@ def sandbox_results(item):
                         ("Backup integrity", "backup_integrity", lambda value: "Intact" if value else "Failed"),
                     )
                 ])
+                st.caption("Archived files: " + (", ".join(run["files"]) or "None"))
+            elif "before" in run:
+                st.table([{"Probe": key.replace("_", " ").capitalize(), "Before": str(before),
+                           "After": str(run["after"][key])} for key, before in run["before"].items()])
+            if "checks" in run:
                 st.table([{"Check": name, "Result": "Pass" if passed else "Fail"}
                           for name, passed in run["checks"].items()])
-                st.caption("Archived files: " + (", ".join(run["files"]) or "None"))
             for message in run["logs"]:
                 st.text(message)
 
@@ -183,9 +215,9 @@ def apply_action(path, payload):
         st.session_state.action_error = str(error)
 
 
-def submit_review(path, version, plan_hash, run_id, decision, days_key, reason_key):
+def submit_review(path, version, plan_hash, run_id, decision, field, option_key, reason_key):
     apply_action(path, {"decision": decision, "version": version, "plan_hash": plan_hash,
-                        "run_id": run_id, "retention_days": st.session_state[days_key],
+                        "run_id": run_id, field: st.session_state[option_key],
                         "reason": st.session_state[reason_key]})
 
 
@@ -201,13 +233,18 @@ def incident_action(item, queue):
         st.write(f'Review plan v{plan["version"]}. See **Sandbox results** for the measured checks.')
         if not run["passed"]:
             st.warning("This revision failed validation. Revise or reject it.")
-        choices = queue["retentions"]
+        options = queue["options"].get(item["alert"]["scenario"])
+        if options:
+            field, label, choices = "option", "Remediation option", list(options)
+            selected, format_option = plan["option"], options.__getitem__
+        else:
+            field, label, choices = "retention_days", "Retention for a revised plan", queue["retentions"]
+            selected = 14 if plan["retention_days"] == 7 else plan["retention_days"]
+            format_option = lambda value: f"{value} days"
         key = f'review-{item["id"]}-{plan["version"]}'
         days_key, reason_key = f"{key}-days", f"{key}-reason"
         with st.form(key):
-            st.selectbox("Retention for a revised plan", choices,
-                         index=choices.index(14 if plan["retention_days"] == 7 else plan["retention_days"]),
-                         format_func=lambda value: f"{value} days", key=days_key)
+            st.selectbox(label, choices, index=choices.index(selected), format_func=format_option, key=days_key)
             st.text_area("Reviewer feedback", max_chars=500, key=reason_key)
             for column, (label, decision) in zip(st.columns(3), (
                 ("Approve tested plan", "approve"), ("Save revision", "edit"), ("Reject and escalate", "reject"),
@@ -215,7 +252,7 @@ def incident_action(item, queue):
                 column.form_submit_button(
                     label, disabled=decision == "approve" and not run["passed"],
                     type="primary" if decision == "approve" else "secondary", on_click=submit_review,
-                    args=(f"{path}/review", plan["version"], plan["hash"], run["id"], decision, days_key, reason_key),
+                    args=(f"{path}/review", plan["version"], plan["hash"], run["id"], decision, field, days_key, reason_key),
                 )
     elif status == "approved":
         st.success(f'Plan v{item["plan"]["version"]} approved for operations handoff.')
@@ -237,10 +274,9 @@ def main():
     queue = request("GET", "/incidents")
     with st.sidebar:
         st.header("Incidents")
-        scenario = st.selectbox("Demo scenario", ["Payment service outage", "Missing evidence"])
+        scenario = st.selectbox("Demo scenario", list(queue["scenarios"]), format_func=queue["scenarios"].__getitem__)
         if st.button("Trigger alert", type="primary"):
-            mode = "payment_outage" if scenario == "Payment service outage" else "missing_evidence"
-            created = request("POST", "/demo", {"scenario": mode})
+            created = request("POST", "/demo", {"scenario": scenario})
             st.session_state.selected_incident = created["id"]
             st.session_state.pop("incident_choice", None)
             st.rerun()
@@ -257,7 +293,7 @@ def main():
         else:
             st.caption("Approved findings will appear here.")
     if not selected:
-        scenario_guide()
+        scenario_guide(scenario)
         return
     item = request("GET", f"/incidents/{selected}")
     st.header(selected)
@@ -278,7 +314,7 @@ def main():
                 if display:
                     display(item)
                 else:
-                    scenario_guide()
+                    scenario_guide(item["alert"]["scenario"])
     with events:
         timeline(item)
 

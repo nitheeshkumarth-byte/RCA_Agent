@@ -5,7 +5,7 @@ import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from subprocess import SubprocessError
 
-from sandbox import RETENTION, report, verify_volume
+from sandbox import report, validate_action, verify_volume
 
 
 class SandboxHandler(BaseHTTPRequestHandler):
@@ -30,16 +30,20 @@ class SandboxHandler(BaseHTTPRequestHandler):
             if not 1 <= length <= 256:
                 raise ValueError
             body = json.loads(self.rfile.read(length))
-            if not isinstance(body, dict) or set(body) != {"retention_days"}:
+            if not isinstance(body, dict):
                 raise ValueError
-            days = body["retention_days"]
-            if days is not None and (type(days) is not int or days not in RETENTION):
+            if set(body) == {"retention_days"}:
+                scenario, option = "payment_outage", body["retention_days"]
+            elif set(body) == {"scenario", "option"} and isinstance(body["scenario"], str):
+                scenario, option = body["scenario"], body["option"]
+            else:
                 raise ValueError
+            validate_action(scenario, option)
         except (ValueError, UnicodeError):
             self.reply(400, {"error": "Unsupported sandbox action"})
             return
         try:
-            result = report(days)
+            result = report(option, scenario=scenario)
         except (OSError, RuntimeError, SubprocessError, ValueError):
             self.reply(500, {"error": "Sandbox run failed"})
             return
