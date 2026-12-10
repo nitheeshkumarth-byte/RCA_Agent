@@ -1,0 +1,125 @@
+{
+  "algorithm": "Bernoulli Naive Bayes",
+  "version": 1,
+  "priors": {
+    "payment_outage": 0.2,
+    "payment_lock": 0.2,
+    "payment_lookup": 0.2,
+    "payment_permissions": 0.2,
+    "payment_schema": 0.2
+  },
+  "probabilities": {
+    "payment_outage": {
+      "disk_pressure": 0.8712871287128713,
+      "io_wait": 0.8910891089108911,
+      "lock_waiters": 0.08415841584158416,
+      "slow_lookup": 0.09405940594059406,
+      "large_scan": 0.07425742574257425,
+      "disk_full_error": 0.8910891089108911,
+      "lock_timeout": 0.0891089108910891,
+      "permission_error": 0.06930693069306931,
+      "undefined_column": 0.06930693069306931,
+      "retention_disabled": 0.8168316831683168,
+      "maintenance_open": 0.09405940594059406,
+      "missing_index": 0.06435643564356436,
+      "insert_missing": 0.06435643564356436,
+      "schema_mismatch": 0.07920792079207921
+    },
+    "payment_lock": {
+      "disk_pressure": 0.07425742574257425,
+      "io_wait": 0.07425742574257425,
+      "lock_waiters": 0.8960396039603961,
+      "slow_lookup": 0.06435643564356436,
+      "large_scan": 0.07920792079207921,
+      "disk_full_error": 0.08415841584158416,
+      "lock_timeout": 0.9306930693069307,
+      "permission_error": 0.06930693069306931,
+      "undefined_column": 0.04455445544554455,
+      "retention_disabled": 0.06435643564356436,
+      "maintenance_open": 0.8910891089108911,
+      "missing_index": 0.06930693069306931,
+      "insert_missing": 0.08415841584158416,
+      "schema_mismatch": 0.07920792079207921
+    },
+    "payment_lookup": {
+      "disk_pressure": 0.07425742574257425,
+      "io_wait": 0.08415841584158416,
+      "lock_waiters": 0.09900990099009901,
+      "slow_lookup": 0.8366336633663366,
+      "large_scan": 0.8564356435643564,
+      "disk_full_error": 0.07425742574257425,
+      "lock_timeout": 0.034653465346534656,
+      "permission_error": 0.06930693069306931,
+      "undefined_column": 0.04950495049504951,
+      "retention_disabled": 0.054455445544554455,
+      "maintenance_open": 0.06435643564356436,
+      "missing_index": 0.8960396039603961,
+      "insert_missing": 0.10891089108910891,
+      "schema_mismatch": 0.0594059405940594
+    },
+    "payment_permissions": {
+      "disk_pressure": 0.07425742574257425,
+      "io_wait": 0.06435643564356436,
+      "lock_waiters": 0.0891089108910891,
+      "slow_lookup": 0.12376237623762376,
+      "large_scan": 0.04950495049504951,
+      "disk_full_error": 0.09900990099009901,
+      "lock_timeout": 0.06930693069306931,
+      "permission_error": 0.8712871287128713,
+      "undefined_column": 0.054455445544554455,
+      "retention_disabled": 0.10396039603960396,
+      "maintenance_open": 0.07425742574257425,
+      "missing_index": 0.09900990099009901,
+      "insert_missing": 0.8811881188118812,
+      "schema_mismatch": 0.10891089108910891
+    },
+    "payment_schema": {
+      "disk_pressure": 0.09405940594059406,
+      "io_wait": 0.06435643564356436,
+      "lock_waiters": 0.09405940594059406,
+      "slow_lookup": 0.07920792079207921,
+      "large_scan": 0.054455445544554455,
+      "disk_full_error": 0.04455445544554455,
+      "lock_timeout": 0.06930693069306931,
+      "permission_error": 0.11386138613861387,
+      "undefined_column": 0.8960396039603961,
+      "retention_disabled": 0.06435643564356436,
+      "maintenance_open": 0.039603960396039604,
+      "missing_index": 0.07920792079207921,
+      "insert_missing": 0.06435643564356436,
+      "schema_mismatch": 0.8762376237623762
+    }
+  },
+  "training_cases": 1000,
+  "threshold": 0.65,
+  "validation": {
+    "cases": 300,
+    "correct": 277,
+    "abstained": 17,
+    "accuracy": 0.9233,
+    "confusion": {
+      "payment_outage": {
+        "payment_outage": 60
+      },
+      "payment_lock": {
+        "abstained": 1,
+        "payment_lock": 58,
+        "payment_permissions": 1
+      },
+      "payment_lookup": {
+        "payment_lookup": 56,
+        "payment_schema": 1,
+        "payment_permissions": 3
+      },
+      "payment_permissions": {
+        "payment_permissions": 54,
+        "abstained": 6
+      },
+      "payment_schema": {
+        "payment_schema": 49,
+        "abstained": 10,
+        "payment_permissions": 1
+      }
+    }
+  }
+}

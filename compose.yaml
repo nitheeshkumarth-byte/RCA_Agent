@@ -25,6 +25,7 @@ services:
       - PGUSER=workbench
       - PGPASSWORD=${RCA_POSTGRES_PASSWORD:-rca-local-demo}
       - RCA_SANDBOX_URL=http://sandbox:8090/run
+      - RCA_DASHBOARD_URL=${RCA_DASHBOARD_URL:-http://127.0.0.1:8501/}
       - RCA_WEBHOOK_TOKEN
     networks: [console, worker, database]
     read_only: true

@@ -1,0 +1,9 @@
+fastapi==0.166.0
+starlette==1.10.0
+uvicorn==0.56.0
+itsdangerous==2.2.0
+httpx2==2.16.0
+pydantic==2.14.3
+psycopg[binary]==3.3.10
+streamlit==1.68.0
+graphviz==0.21

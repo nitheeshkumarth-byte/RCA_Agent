@@ -171,7 +171,7 @@ def create_app(database_url=None):
     @app.get("/")
     def index(request: Request):
         if "text/html" in request.headers.get("accept", "").lower():
-            return RedirectResponse(os.environ.get("RCA_DASHBOARD_URL", "http://127.0.0.1:8501/"))
+            return RedirectResponse(os.environ.get("RCA_DASHBOARD_URL", "http://127.0.0.1:8511/"))
         return {"api": "Incident Workbench", "docs": "/docs"}
 
     @app.get("/incidents")

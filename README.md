@@ -27,6 +27,8 @@ Open <http://127.0.0.1:8000/docs> or check <http://127.0.0.1:8000/health>. The o
 
 To run `python app.py` from the same configured shell, first stop Uvicorn, set `$env:RCA_PORT = '8000'`, and run `python app.py`.
 
+The host-run API redirects browsers at its root URL to the [synthetic dashboard](http://127.0.0.1:8511/) by default. Set `RCA_DASHBOARD_URL` to select another dashboard.
+
 ## Demonstrate the workflow
 
 1. Read the scenario guide on the dashboard, then choose **Payment service outage** and trigger the alert.
