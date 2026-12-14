@@ -1,0 +1,51 @@
+name: verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: uv sync --frozen
+      - run: uv run --frozen pytest
+      - run: make fixture
+      - run: TEST_RUNTIME=docker uv run --frozen pytest tests/test_workflow.py::test_review
+      - run: make ui
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npm --prefix frontend test
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_DB: upgrade_ci
+          POSTGRES_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d upgrade_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      RCA_EVAL: "1"
+      DATABASE_URL: postgresql+psycopg://postgres:${{ github.run_id }}-${{ github.run_attempt }}@localhost:5432/upgrade_ci
+      PYTHONPATH: .
+      EMBEDDING_PROVIDER: "off"
+      MODE: demo
+      SANDBOX: docker
+      OPA_URL: http://127.0.0.1:18181
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run --frozen python tests/upgrade_legacy.py
+      - run: make fixture
+      - run: docker run -d --name local-opa -p 127.0.0.1:18181:8181 -v "$PWD/infrastructure/opa:/policy:ro" openpolicyagent/opa:1.4.2 run --server --addr=0.0.0.0:8181 /policy
+      - run: mkdir -p .cache && uv run --frozen python tests/postgres_smoke.py
+      - run: uv run --frozen python tests/worker_recovery.py

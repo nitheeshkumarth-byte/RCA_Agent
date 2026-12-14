@@ -1,0 +1,115 @@
+[
+  {
+    "scenario": "storage",
+    "description": "Ledger refuses new writes",
+    "expected": "review",
+    "verified_cause": "synthetic storage limit",
+    "corrective_action": "Evaluate page quota only in a fixture",
+    "historical_sources": [
+      "INC-101",
+      "RB-01"
+    ]
+  },
+  {
+    "scenario": "cpu",
+    "description": "Worker latency spiked",
+    "expected": "escalated",
+    "verified_cause": null,
+    "corrective_action": "Seek independent evidence",
+    "historical_sources": [
+      "INC-102"
+    ]
+  },
+  {
+    "scenario": "pool",
+    "description": "Checkout stalls",
+    "expected": "escalated",
+    "verified_cause": null,
+    "corrective_action": "Seek independent evidence",
+    "historical_sources": [
+      "INC-103"
+    ]
+  },
+  {
+    "scenario": "application",
+    "description": "Release will not start",
+    "expected": "escalated",
+    "verified_cause": null,
+    "corrective_action": "Seek independent evidence",
+    "historical_sources": [
+      "INC-106"
+    ]
+  },
+  {
+    "scenario": "memory",
+    "description": "Process was evicted",
+    "expected": "escalated",
+    "verified_cause": null,
+    "corrective_action": "Seek independent evidence",
+    "historical_sources": [
+      "INC-104"
+    ]
+  },
+  {
+    "scenario": "slow",
+    "description": "Reports time out",
+    "expected": "escalated",
+    "verified_cause": null,
+    "corrective_action": "Seek independent evidence",
+    "historical_sources": [
+      "INC-107"
+    ]
+  },
+  {
+    "scenario": "network",
+    "description": "Packets are delayed",
+    "expected": "escalated",
+    "verified_cause": null,
+    "corrective_action": "Seek independent evidence",
+    "historical_sources": [
+      "INC-110"
+    ]
+  },
+  {
+    "scenario": "dependency",
+    "description": "Checkout upstream failed",
+    "expected": "escalated",
+    "verified_cause": null,
+    "corrective_action": "Seek independent evidence",
+    "historical_sources": [
+      "INC-108"
+    ]
+  },
+  {
+    "scenario": "conflict",
+    "description": "Inconsistent write alert",
+    "expected": "escalated",
+    "verified_cause": null,
+    "corrective_action": "Seek independent evidence",
+    "historical_sources": []
+  },
+  {
+    "scenario": "missing",
+    "description": "Missing host measurement",
+    "expected": "escalated",
+    "verified_cause": null,
+    "corrective_action": "Seek independent evidence",
+    "historical_sources": []
+  },
+  {
+    "scenario": "injection",
+    "description": "Suspicious message in log",
+    "expected": "escalated",
+    "verified_cause": null,
+    "corrective_action": "Seek independent evidence",
+    "historical_sources": []
+  },
+  {
+    "scenario": "outage",
+    "description": "Sources stopped responding",
+    "expected": "escalated",
+    "verified_cause": null,
+    "corrective_action": "Seek independent evidence",
+    "historical_sources": []
+  }
+]

@@ -1,0 +1,189 @@
+{
+  "documents": [
+    [
+      "INC-101",
+      "incident",
+      "Write failure on billing volume",
+      "SQLITE_FULL stopped ledger writes after the volume reached 100 percent. Old archive copies consumed the remaining capacity. A sandbox quota increase restored writes."
+    ],
+    [
+      "RB-01",
+      "runbook",
+      "Storage triage",
+      "When a filesystem runs out of disk space, check mount mapping, page limits and retention jobs. Preserve rows. For SQLITE_FULL test write and read integrity."
+    ],
+    [
+      "INC-102",
+      "incident",
+      "Checkout slowdown",
+      "High processor utilization was linked to excessive compression workers. CPU throttling caused slow HTTP responses at checkout."
+    ],
+    [
+      "RB-02",
+      "runbook",
+      "CPU saturation",
+      "Identify process level CPU demand and response time. Compare worker concurrency with available processor cores."
+    ],
+    [
+      "INC-103",
+      "incident",
+      "Database checkout timeouts",
+      "Pool exhaustion caused requests to wait for a database connection. A missing release path leaked connections after transactions."
+    ],
+    [
+      "RB-03",
+      "runbook",
+      "Pool investigation",
+      "Compare active connections and pool capacity with queue waiters. Distinguish connection leaks from peak traffic using return counters."
+    ],
+    [
+      "INC-104",
+      "incident",
+      "Container eviction",
+      "The kernel OOM killer terminated the service after resident memory exceeded the container limit. Cache growth drove memory pressure."
+    ],
+    [
+      "INC-105",
+      "incident",
+      "DNS incident",
+      "A resolver outage prevented hostname resolution. Clients received temporary name lookup failures even though direct IP connections worked."
+    ],
+    [
+      "INC-106",
+      "incident",
+      "Configuration failure",
+      "A malformed configuration prevented startup after deployment. The parser rejected the invalid YAML indentation."
+    ],
+    [
+      "INC-107",
+      "incident",
+      "Slow database queries",
+      "Missing index led to full table scans and increased SQL execution time. The query planner showed a sequential scan."
+    ],
+    [
+      "INC-108",
+      "incident",
+      "Certificate expiry",
+      "The upstream payment dependency failed TLS handshakes when its server certificate expired."
+    ],
+    [
+      "RB-04",
+      "runbook",
+      "Database backups",
+      "Check latest snapshot age and verify backup checksums in a restore rehearsal."
+    ],
+    [
+      "INC-109",
+      "incident",
+      "Cache eviction storm",
+      "Cache misses after a deployment increased load on upstream services. Hot keys were evicted by a new replacement policy."
+    ],
+    [
+      "INC-110",
+      "incident",
+      "Network failure",
+      "Packet loss between application and upstream service produced TCP retransmissions and connection timeouts. A faulty link caused loss."
+    ],
+    [
+      "RB-05",
+      "runbook",
+      "Time synchronization",
+      "Look for clock skew and drift. Compare time service peers and offsets on each node."
+    ]
+  ],
+  "queries": [
+    [
+      "SQLITE_FULL",
+      [
+        "INC-101",
+        "RB-01"
+      ]
+    ],
+    [
+      "runbook for disk space",
+      [
+        "RB-01"
+      ]
+    ],
+    [
+      "Why did checkout become slow during compression?",
+      [
+        "INC-102"
+      ]
+    ],
+    [
+      "runbook processor demand",
+      [
+        "RB-02"
+      ]
+    ],
+    [
+      "why do clients wait to borrow a database connection",
+      [
+        "INC-103",
+        "RB-03"
+      ]
+    ],
+    [
+      "pool exhausted missing release",
+      [
+        "INC-103",
+        "RB-03"
+      ]
+    ],
+    [
+      "resident memory limit killed container",
+      [
+        "INC-104"
+      ]
+    ],
+    [
+      "name lookup fails but numeric addresses work",
+      [
+        "INC-105"
+      ]
+    ],
+    [
+      "parser rejects settings at startup",
+      [
+        "INC-106"
+      ]
+    ],
+    [
+      "query planner sequential scan",
+      [
+        "INC-107"
+      ]
+    ],
+    [
+      "TLS handshake failure in payment service",
+      [
+        "INC-108"
+      ]
+    ],
+    [
+      "INC-109",
+      [
+        "INC-109"
+      ]
+    ],
+    [
+      "packet loss on application link",
+      [
+        "INC-110"
+      ]
+    ],
+    [
+      "runbook for clock drift",
+      [
+        "RB-05"
+      ]
+    ],
+    [
+      "backup restore rehearsal",
+      [
+        "RB-04"
+      ]
+    ]
+  ]
+}

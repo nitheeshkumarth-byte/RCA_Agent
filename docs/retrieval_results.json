@@ -1,0 +1,4445 @@
+{
+  "queries": 15,
+  "documents": 15,
+  "model": "bge-m3",
+  "provider": "ollama",
+  "metrics": {
+    "keyword": {
+      "recall": 0.9333,
+      "precision": 0.3778,
+      "mrr": 0.9333,
+      "ndcg": 0.9333,
+      "ms": 17.5153,
+      "p95_ms": 24.94
+    },
+    "semantic": {
+      "recall": 0.8667,
+      "precision": 0.3333,
+      "mrr": 0.9333,
+      "ndcg": 0.8818,
+      "ms": 250.583,
+      "p95_ms": 379.6
+    },
+    "hybrid": {
+      "recall": 0.9333,
+      "precision": 0.3778,
+      "mrr": 0.9333,
+      "ndcg": 0.928,
+      "ms": 195.3153,
+      "p95_ms": 242.28
+    },
+    "reranked": {
+      "recall": 0.9,
+      "precision": 0.3556,
+      "mrr": 0.9333,
+      "ndcg": 0.9075,
+      "ms": 263.7075,
+      "p95_ms": 347.39
+    },
+    "adaptive": {
+      "recall": 0.9667,
+      "precision": 0.3778,
+      "mrr": 1.0,
+      "ndcg": 0.9742,
+      "ms": 235.1978,
+      "p95_ms": 480.6
+    }
+  },
+  "details": [
+    {
+      "mode": "keyword",
+      "query": "SQLITE_FULL",
+      "got": [
+        "INC-101",
+        "RB-01"
+      ],
+      "expected": [
+        "INC-101",
+        "RB-01"
+      ],
+      "latency_ms": 22.71,
+      "valid_citations": 2,
+      "trace": [
+        {
+          "query": "SQLITE_FULL",
+          "strategy": "keyword",
+          "relevant": true,
+          "elapsed_ms": 19.06,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "ac5325c25444f2aba220b2b8cd209d9e1bb9e7a65d30a29d23439361ec31a37f",
+              "source": "INC-101",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.1
+                  }
+                }
+              }
+            },
+            {
+              "ref": "d33b878b316050e07205e9e61e3fc5989ee8c866dfee1c18748b1d4795011014",
+              "source": "RB-01",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.1
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "keyword",
+      "query": "runbook for disk space",
+      "got": [
+        "RB-01"
+      ],
+      "expected": [
+        "RB-01"
+      ],
+      "latency_ms": 24.94,
+      "valid_citations": 1,
+      "trace": [
+        {
+          "query": "runbook for disk space",
+          "strategy": "keyword",
+          "relevant": true,
+          "elapsed_ms": 21.94,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "d33b878b316050e07205e9e61e3fc5989ee8c866dfee1c18748b1d4795011014",
+              "source": "RB-01",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.2
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "keyword",
+      "query": "Why did checkout become slow during compression?",
+      "got": [
+        "INC-102",
+        "INC-107",
+        "INC-103"
+      ],
+      "expected": [
+        "INC-102"
+      ],
+      "latency_ms": 23.09,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "Why did checkout become slow during compression?",
+          "strategy": "keyword",
+          "relevant": true,
+          "elapsed_ms": 19.34,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "4cd4e8a5fbfcc163eed231692dd8a529000fba8319ad7df0cbd1c90a4de6f440",
+              "source": "INC-102",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.4
+                  }
+                }
+              }
+            },
+            {
+              "ref": "3522b1e0d0f42eee2aca4ef3152fcb7d3c0ed4bdcd81c511eebc6d0d33819435",
+              "source": "INC-107",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.1
+                  }
+                }
+              }
+            },
+            {
+              "ref": "770a431b216cac601e8003501f4144d27620fe9943f3674e48257955cc6e35aa",
+              "source": "INC-103",
+              "ranking": {
+                "rrf": 0.015873015873015872,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 3,
+                    "score": 0.1
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "keyword",
+      "query": "runbook processor demand",
+      "got": [
+        "RB-02",
+        "INC-102"
+      ],
+      "expected": [
+        "RB-02"
+      ],
+      "latency_ms": 22.71,
+      "valid_citations": 2,
+      "trace": [
+        {
+          "query": "runbook processor demand",
+          "strategy": "keyword",
+          "relevant": true,
+          "elapsed_ms": 18.66,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "f5cc1e671b1b43af1ff02159380a7ad143395c43676ddbd5a1b984cb0d96ecbd",
+              "source": "RB-02",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.2
+                  }
+                }
+              }
+            },
+            {
+              "ref": "4cd4e8a5fbfcc163eed231692dd8a529000fba8319ad7df0cbd1c90a4de6f440",
+              "source": "INC-102",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.1
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "keyword",
+      "query": "why do clients wait to borrow a database connection",
+      "got": [
+        "INC-103",
+        "RB-03",
+        "INC-105"
+      ],
+      "expected": [
+        "INC-103",
+        "RB-03"
+      ],
+      "latency_ms": 18.67,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "why do clients wait to borrow a database connection",
+          "strategy": "keyword",
+          "relevant": true,
+          "elapsed_ms": 15.58,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "770a431b216cac601e8003501f4144d27620fe9943f3674e48257955cc6e35aa",
+              "source": "INC-103",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.5
+                  }
+                }
+              }
+            },
+            {
+              "ref": "092bab87bf1992680692509c10751df5878375be9665280360ce2f016bd3755f",
+              "source": "RB-03",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.2
+                  }
+                }
+              }
+            },
+            {
+              "ref": "040dd6ffabe2fb10869ddef511d10bdabb9fc3e74ee254dd629f8e1814ff4eff",
+              "source": "INC-105",
+              "ranking": {
+                "rrf": 0.015873015873015872,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 3,
+                    "score": 0.2
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "keyword",
+      "query": "pool exhausted missing release",
+      "got": [
+        "INC-103",
+        "RB-03",
+        "INC-107"
+      ],
+      "expected": [
+        "INC-103",
+        "RB-03"
+      ],
+      "latency_ms": 19.62,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "pool exhausted missing release",
+          "strategy": "keyword",
+          "relevant": true,
+          "elapsed_ms": 16.22,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "770a431b216cac601e8003501f4144d27620fe9943f3674e48257955cc6e35aa",
+              "source": "INC-103",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.4
+                  }
+                }
+              }
+            },
+            {
+              "ref": "092bab87bf1992680692509c10751df5878375be9665280360ce2f016bd3755f",
+              "source": "RB-03",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.2
+                  }
+                }
+              }
+            },
+            {
+              "ref": "3522b1e0d0f42eee2aca4ef3152fcb7d3c0ed4bdcd81c511eebc6d0d33819435",
+              "source": "INC-107",
+              "ranking": {
+                "rrf": 0.015873015873015872,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 3,
+                    "score": 0.1
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "keyword",
+      "query": "resident memory limit killed container",
+      "got": [
+        "INC-104",
+        "RB-01"
+      ],
+      "expected": [
+        "INC-104"
+      ],
+      "latency_ms": 17.52,
+      "valid_citations": 2,
+      "trace": [
+        {
+          "query": "resident memory limit killed container",
+          "strategy": "keyword",
+          "relevant": true,
+          "elapsed_ms": 15.81,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "80b63d42f4f5ceba1650ec273a2573e749839f1d4924c22db844b748c67d0ae5",
+              "source": "INC-104",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.6
+                  }
+                }
+              }
+            },
+            {
+              "ref": "d33b878b316050e07205e9e61e3fc5989ee8c866dfee1c18748b1d4795011014",
+              "source": "RB-01",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.1
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "keyword",
+      "query": "name lookup fails but numeric addresses work",
+      "got": [
+        "INC-105",
+        "INC-108"
+      ],
+      "expected": [
+        "INC-105"
+      ],
+      "latency_ms": 15.02,
+      "valid_citations": 2,
+      "trace": [
+        {
+          "query": "name lookup fails but numeric addresses work",
+          "strategy": "keyword",
+          "relevant": true,
+          "elapsed_ms": 13.21,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "040dd6ffabe2fb10869ddef511d10bdabb9fc3e74ee254dd629f8e1814ff4eff",
+              "source": "INC-105",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.3
+                  }
+                }
+              }
+            },
+            {
+              "ref": "7cd3fe1db4790adc2570472112e571dc500f1b9e5f679fa6142613e114f38628",
+              "source": "INC-108",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.1
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "keyword",
+      "query": "parser rejects settings at startup",
+      "got": [
+        "INC-106"
+      ],
+      "expected": [
+        "INC-106"
+      ],
+      "latency_ms": 14.78,
+      "valid_citations": 1,
+      "trace": [
+        {
+          "query": "parser rejects settings at startup",
+          "strategy": "keyword",
+          "relevant": true,
+          "elapsed_ms": 13.27,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "8e917ee6d8735e0b5f03dca016f3f4857c68cd67478e8316419e003e28e24113",
+              "source": "INC-106",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.3
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "keyword",
+      "query": "query planner sequential scan",
+      "got": [
+        "INC-107"
+      ],
+      "expected": [
+        "INC-107"
+      ],
+      "latency_ms": 13.51,
+      "valid_citations": 1,
+      "trace": [
+        {
+          "query": "query planner sequential scan",
+          "strategy": "keyword",
+          "relevant": true,
+          "elapsed_ms": 11.89,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "3522b1e0d0f42eee2aca4ef3152fcb7d3c0ed4bdcd81c511eebc6d0d33819435",
+              "source": "INC-107",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.6
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "keyword",
+      "query": "TLS handshake failure in payment service",
+      "got": [
+        "INC-108",
+        "INC-110",
+        "INC-106"
+      ],
+      "expected": [
+        "INC-108"
+      ],
+      "latency_ms": 16.34,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "TLS handshake failure in payment service",
+          "strategy": "keyword",
+          "relevant": true,
+          "elapsed_ms": 14.65,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "7cd3fe1db4790adc2570472112e571dc500f1b9e5f679fa6142613e114f38628",
+              "source": "INC-108",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.3
+                  }
+                }
+              }
+            },
+            {
+              "ref": "8692b94b218f50564fc15d855d6781cc5301de463b81d88070acb5d6dd3af6fc",
+              "source": "INC-110",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.2
+                  }
+                }
+              }
+            },
+            {
+              "ref": "8e917ee6d8735e0b5f03dca016f3f4857c68cd67478e8316419e003e28e24113",
+              "source": "INC-106",
+              "ranking": {
+                "rrf": 0.015873015873015872,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 3,
+                    "score": 0.1
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "keyword",
+      "query": "INC-109",
+      "got": [],
+      "expected": [
+        "INC-109"
+      ],
+      "latency_ms": 14.18,
+      "valid_citations": 0,
+      "trace": [
+        {
+          "query": "INC-109",
+          "strategy": "keyword",
+          "relevant": false,
+          "elapsed_ms": 12.22,
+          "warnings": [],
+          "citations": []
+        }
+      ]
+    },
+    {
+      "mode": "keyword",
+      "query": "packet loss on application link",
+      "got": [
+        "INC-110",
+        "INC-102"
+      ],
+      "expected": [
+        "INC-110"
+      ],
+      "latency_ms": 15.08,
+      "valid_citations": 2,
+      "trace": [
+        {
+          "query": "packet loss on application link",
+          "strategy": "keyword",
+          "relevant": true,
+          "elapsed_ms": 13.33,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "8692b94b218f50564fc15d855d6781cc5301de463b81d88070acb5d6dd3af6fc",
+              "source": "INC-110",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.5
+                  }
+                }
+              }
+            },
+            {
+              "ref": "4cd4e8a5fbfcc163eed231692dd8a529000fba8319ad7df0cbd1c90a4de6f440",
+              "source": "INC-102",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.1
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "keyword",
+      "query": "runbook for clock drift",
+      "got": [
+        "RB-05"
+      ],
+      "expected": [
+        "RB-05"
+      ],
+      "latency_ms": 12.42,
+      "valid_citations": 1,
+      "trace": [
+        {
+          "query": "runbook for clock drift",
+          "strategy": "keyword",
+          "relevant": true,
+          "elapsed_ms": 10.77,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "f039a4d18e90ee21de7c9c73e1fd471a9196a91412d87cb3fae7ef00c6d43f70",
+              "source": "RB-05",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.2
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "keyword",
+      "query": "backup restore rehearsal",
+      "got": [
+        "RB-04",
+        "INC-101"
+      ],
+      "expected": [
+        "RB-04"
+      ],
+      "latency_ms": 12.13,
+      "valid_citations": 2,
+      "trace": [
+        {
+          "query": "backup restore rehearsal",
+          "strategy": "keyword",
+          "relevant": true,
+          "elapsed_ms": 10.52,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "2f9bc2f49675a309fe73cc7f48501dcfbcc877f7acd920afb8c8460a9c1cbb97",
+              "source": "RB-04",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.4
+                  }
+                }
+              }
+            },
+            {
+              "ref": "ac5325c25444f2aba220b2b8cd209d9e1bb9e7a65d30a29d23439361ec31a37f",
+              "source": "INC-101",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.1
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "semantic",
+      "query": "SQLITE_FULL",
+      "got": [
+        "INC-101",
+        "RB-01",
+        "INC-107"
+      ],
+      "expected": [
+        "INC-101",
+        "RB-01"
+      ],
+      "latency_ms": 163.21,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "SQLITE_FULL",
+          "strategy": "semantic",
+          "relevant": true,
+          "elapsed_ms": 161.02,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "ac5325c25444f2aba220b2b8cd209d9e1bb9e7a65d30a29d23439361ec31a37f",
+              "source": "INC-101",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.6578536998150618
+                  }
+                }
+              }
+            },
+            {
+              "ref": "d33b878b316050e07205e9e61e3fc5989ee8c866dfee1c18748b1d4795011014",
+              "source": "RB-01",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.5998191177684689
+                  }
+                }
+              }
+            },
+            {
+              "ref": "3522b1e0d0f42eee2aca4ef3152fcb7d3c0ed4bdcd81c511eebc6d0d33819435",
+              "source": "INC-107",
+              "ranking": {
+                "rrf": 0.015873015873015872,
+                "channels": {
+                  "cosine": {
+                    "rank": 3,
+                    "score": 0.5245169244852297
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "semantic",
+      "query": "runbook for disk space",
+      "got": [
+        "RB-01",
+        "INC-101",
+        "RB-04"
+      ],
+      "expected": [
+        "RB-01"
+      ],
+      "latency_ms": 178.94,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "runbook for disk space",
+          "strategy": "semantic",
+          "relevant": true,
+          "elapsed_ms": 176.01,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "d33b878b316050e07205e9e61e3fc5989ee8c866dfee1c18748b1d4795011014",
+              "source": "RB-01",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.5684846137510153
+                  }
+                }
+              }
+            },
+            {
+              "ref": "ac5325c25444f2aba220b2b8cd209d9e1bb9e7a65d30a29d23439361ec31a37f",
+              "source": "INC-101",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.44626239262447487
+                  }
+                }
+              }
+            },
+            {
+              "ref": "2f9bc2f49675a309fe73cc7f48501dcfbcc877f7acd920afb8c8460a9c1cbb97",
+              "source": "RB-04",
+              "ranking": {
+                "rrf": 0.015873015873015872,
+                "channels": {
+                  "cosine": {
+                    "rank": 3,
+                    "score": 0.4244031237354695
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "semantic",
+      "query": "Why did checkout become slow during compression?",
+      "got": [
+        "INC-102",
+        "INC-109",
+        "INC-103"
+      ],
+      "expected": [
+        "INC-102"
+      ],
+      "latency_ms": 302.31,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "Why did checkout become slow during compression?",
+          "strategy": "semantic",
+          "relevant": true,
+          "elapsed_ms": 298.91,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "4cd4e8a5fbfcc163eed231692dd8a529000fba8319ad7df0cbd1c90a4de6f440",
+              "source": "INC-102",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.7508693184805654
+                  }
+                }
+              }
+            },
+            {
+              "ref": "546ac6475095596d4de0c526f9cbbebede752848664c66e5d794a72ad5853aca",
+              "source": "INC-109",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.49231314292581096
+                  }
+                }
+              }
+            },
+            {
+              "ref": "770a431b216cac601e8003501f4144d27620fe9943f3674e48257955cc6e35aa",
+              "source": "INC-103",
+              "ranking": {
+                "rrf": 0.015873015873015872,
+                "channels": {
+                  "cosine": {
+                    "rank": 3,
+                    "score": 0.47632959485062476
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "semantic",
+      "query": "runbook processor demand",
+      "got": [
+        "RB-02",
+        "INC-102",
+        "INC-103"
+      ],
+      "expected": [
+        "RB-02"
+      ],
+      "latency_ms": 327.31,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "runbook processor demand",
+          "strategy": "semantic",
+          "relevant": true,
+          "elapsed_ms": 323.69,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "f5cc1e671b1b43af1ff02159380a7ad143395c43676ddbd5a1b984cb0d96ecbd",
+              "source": "RB-02",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.5734615580164468
+                  }
+                }
+              }
+            },
+            {
+              "ref": "4cd4e8a5fbfcc163eed231692dd8a529000fba8319ad7df0cbd1c90a4de6f440",
+              "source": "INC-102",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.4764355901681808
+                  }
+                }
+              }
+            },
+            {
+              "ref": "770a431b216cac601e8003501f4144d27620fe9943f3674e48257955cc6e35aa",
+              "source": "INC-103",
+              "ranking": {
+                "rrf": 0.015873015873015872,
+                "channels": {
+                  "cosine": {
+                    "rank": 3,
+                    "score": 0.4487305764923546
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "semantic",
+      "query": "why do clients wait to borrow a database connection",
+      "got": [
+        "INC-103",
+        "INC-105",
+        "INC-108"
+      ],
+      "expected": [
+        "INC-103",
+        "RB-03"
+      ],
+      "latency_ms": 379.6,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "why do clients wait to borrow a database connection",
+          "strategy": "semantic",
+          "relevant": true,
+          "elapsed_ms": 375.71,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "770a431b216cac601e8003501f4144d27620fe9943f3674e48257955cc6e35aa",
+              "source": "INC-103",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.705173864548654
+                  }
+                }
+              }
+            },
+            {
+              "ref": "040dd6ffabe2fb10869ddef511d10bdabb9fc3e74ee254dd629f8e1814ff4eff",
+              "source": "INC-105",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.5342284277780552
+                  }
+                }
+              }
+            },
+            {
+              "ref": "7cd3fe1db4790adc2570472112e571dc500f1b9e5f679fa6142613e114f38628",
+              "source": "INC-108",
+              "ranking": {
+                "rrf": 0.015873015873015872,
+                "channels": {
+                  "cosine": {
+                    "rank": 3,
+                    "score": 0.5093666444550657
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "semantic",
+      "query": "pool exhausted missing release",
+      "got": [
+        "INC-103"
+      ],
+      "expected": [
+        "INC-103",
+        "RB-03"
+      ],
+      "latency_ms": 277.87,
+      "valid_citations": 1,
+      "trace": [
+        {
+          "query": "pool exhausted missing release",
+          "strategy": "semantic",
+          "relevant": true,
+          "elapsed_ms": 274.68,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "770a431b216cac601e8003501f4144d27620fe9943f3674e48257955cc6e35aa",
+              "source": "INC-103",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.6093306746492531
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "semantic",
+      "query": "resident memory limit killed container",
+      "got": [
+        "INC-104",
+        "INC-101",
+        "INC-102"
+      ],
+      "expected": [
+        "INC-104"
+      ],
+      "latency_ms": 354.4,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "resident memory limit killed container",
+          "strategy": "semantic",
+          "relevant": true,
+          "elapsed_ms": 350.04,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "80b63d42f4f5ceba1650ec273a2573e749839f1d4924c22db844b748c67d0ae5",
+              "source": "INC-104",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.6438289537837616
+                  }
+                }
+              }
+            },
+            {
+              "ref": "ac5325c25444f2aba220b2b8cd209d9e1bb9e7a65d30a29d23439361ec31a37f",
+              "source": "INC-101",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.4379929713023364
+                  }
+                }
+              }
+            },
+            {
+              "ref": "4cd4e8a5fbfcc163eed231692dd8a529000fba8319ad7df0cbd1c90a4de6f440",
+              "source": "INC-102",
+              "ranking": {
+                "rrf": 0.015873015873015872,
+                "channels": {
+                  "cosine": {
+                    "rank": 3,
+                    "score": 0.42827975774316007
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "semantic",
+      "query": "name lookup fails but numeric addresses work",
+      "got": [
+        "INC-105",
+        "INC-108",
+        "INC-109"
+      ],
+      "expected": [
+        "INC-105"
+      ],
+      "latency_ms": 371.34,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "name lookup fails but numeric addresses work",
+          "strategy": "semantic",
+          "relevant": true,
+          "elapsed_ms": 367.8,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "040dd6ffabe2fb10869ddef511d10bdabb9fc3e74ee254dd629f8e1814ff4eff",
+              "source": "INC-105",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.6080624670759004
+                  }
+                }
+              }
+            },
+            {
+              "ref": "7cd3fe1db4790adc2570472112e571dc500f1b9e5f679fa6142613e114f38628",
+              "source": "INC-108",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.4783908297070478
+                  }
+                }
+              }
+            },
+            {
+              "ref": "546ac6475095596d4de0c526f9cbbebede752848664c66e5d794a72ad5853aca",
+              "source": "INC-109",
+              "ranking": {
+                "rrf": 0.015873015873015872,
+                "channels": {
+                  "cosine": {
+                    "rank": 3,
+                    "score": 0.47252968117421923
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "semantic",
+      "query": "parser rejects settings at startup",
+      "got": [
+        "INC-106"
+      ],
+      "expected": [
+        "INC-106"
+      ],
+      "latency_ms": 231.96,
+      "valid_citations": 1,
+      "trace": [
+        {
+          "query": "parser rejects settings at startup",
+          "strategy": "semantic",
+          "relevant": true,
+          "elapsed_ms": 228.74,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "8e917ee6d8735e0b5f03dca016f3f4857c68cd67478e8316419e003e28e24113",
+              "source": "INC-106",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.6940664077460562
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "semantic",
+      "query": "query planner sequential scan",
+      "got": [
+        "INC-107",
+        "RB-04",
+        "RB-03"
+      ],
+      "expected": [
+        "INC-107"
+      ],
+      "latency_ms": 215.5,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "query planner sequential scan",
+          "strategy": "semantic",
+          "relevant": true,
+          "elapsed_ms": 212.32,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "3522b1e0d0f42eee2aca4ef3152fcb7d3c0ed4bdcd81c511eebc6d0d33819435",
+              "source": "INC-107",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.666441957222928
+                  }
+                }
+              }
+            },
+            {
+              "ref": "2f9bc2f49675a309fe73cc7f48501dcfbcc877f7acd920afb8c8460a9c1cbb97",
+              "source": "RB-04",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.512899545508749
+                  }
+                }
+              }
+            },
+            {
+              "ref": "092bab87bf1992680692509c10751df5878375be9665280360ce2f016bd3755f",
+              "source": "RB-03",
+              "ranking": {
+                "rrf": 0.015873015873015872,
+                "channels": {
+                  "cosine": {
+                    "rank": 3,
+                    "score": 0.4764017122510166
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "semantic",
+      "query": "TLS handshake failure in payment service",
+      "got": [
+        "INC-108",
+        "INC-103",
+        "INC-109"
+      ],
+      "expected": [
+        "INC-108"
+      ],
+      "latency_ms": 201.26,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "TLS handshake failure in payment service",
+          "strategy": "semantic",
+          "relevant": true,
+          "elapsed_ms": 198.11,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "7cd3fe1db4790adc2570472112e571dc500f1b9e5f679fa6142613e114f38628",
+              "source": "INC-108",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.8152505603361616
+                  }
+                }
+              }
+            },
+            {
+              "ref": "770a431b216cac601e8003501f4144d27620fe9943f3674e48257955cc6e35aa",
+              "source": "INC-103",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.5543806617715181
+                  }
+                }
+              }
+            },
+            {
+              "ref": "546ac6475095596d4de0c526f9cbbebede752848664c66e5d794a72ad5853aca",
+              "source": "INC-109",
+              "ranking": {
+                "rrf": 0.015873015873015872,
+                "channels": {
+                  "cosine": {
+                    "rank": 3,
+                    "score": 0.5335551104278182
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "semantic",
+      "query": "INC-109",
+      "got": [],
+      "expected": [
+        "INC-109"
+      ],
+      "latency_ms": 172.21,
+      "valid_citations": 0,
+      "trace": [
+        {
+          "query": "INC-109",
+          "strategy": "semantic",
+          "relevant": false,
+          "elapsed_ms": 169.12,
+          "warnings": [],
+          "citations": []
+        }
+      ]
+    },
+    {
+      "mode": "semantic",
+      "query": "packet loss on application link",
+      "got": [
+        "INC-110",
+        "INC-103",
+        "INC-108"
+      ],
+      "expected": [
+        "INC-110"
+      ],
+      "latency_ms": 185.75,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "packet loss on application link",
+          "strategy": "semantic",
+          "relevant": true,
+          "elapsed_ms": 183.06,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "8692b94b218f50564fc15d855d6781cc5301de463b81d88070acb5d6dd3af6fc",
+              "source": "INC-110",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.711683895682139
+                  }
+                }
+              }
+            },
+            {
+              "ref": "770a431b216cac601e8003501f4144d27620fe9943f3674e48257955cc6e35aa",
+              "source": "INC-103",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.5376013978953283
+                  }
+                }
+              }
+            },
+            {
+              "ref": "7cd3fe1db4790adc2570472112e571dc500f1b9e5f679fa6142613e114f38628",
+              "source": "INC-108",
+              "ranking": {
+                "rrf": 0.015873015873015872,
+                "channels": {
+                  "cosine": {
+                    "rank": 3,
+                    "score": 0.5303962108847207
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "semantic",
+      "query": "runbook for clock drift",
+      "got": [
+        "RB-05"
+      ],
+      "expected": [
+        "RB-05"
+      ],
+      "latency_ms": 198.23,
+      "valid_citations": 1,
+      "trace": [
+        {
+          "query": "runbook for clock drift",
+          "strategy": "semantic",
+          "relevant": true,
+          "elapsed_ms": 195.47,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "f039a4d18e90ee21de7c9c73e1fd471a9196a91412d87cb3fae7ef00c6d43f70",
+              "source": "RB-05",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.5580576574567917
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "semantic",
+      "query": "backup restore rehearsal",
+      "got": [
+        "RB-04",
+        "INC-103",
+        "RB-01"
+      ],
+      "expected": [
+        "RB-04"
+      ],
+      "latency_ms": 198.86,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "backup restore rehearsal",
+          "strategy": "semantic",
+          "relevant": true,
+          "elapsed_ms": 195.88,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "2f9bc2f49675a309fe73cc7f48501dcfbcc877f7acd920afb8c8460a9c1cbb97",
+              "source": "RB-04",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.722778230607268
+                  }
+                }
+              }
+            },
+            {
+              "ref": "770a431b216cac601e8003501f4144d27620fe9943f3674e48257955cc6e35aa",
+              "source": "INC-103",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.459124825470244
+                  }
+                }
+              }
+            },
+            {
+              "ref": "d33b878b316050e07205e9e61e3fc5989ee8c866dfee1c18748b1d4795011014",
+              "source": "RB-01",
+              "ranking": {
+                "rrf": 0.015873015873015872,
+                "channels": {
+                  "cosine": {
+                    "rank": 3,
+                    "score": 0.45032107514800646
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "hybrid",
+      "query": "SQLITE_FULL",
+      "got": [
+        "INC-101",
+        "RB-01",
+        "INC-107"
+      ],
+      "expected": [
+        "INC-101",
+        "RB-01"
+      ],
+      "latency_ms": 206.3,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "SQLITE_FULL",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 203.05,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "ac5325c25444f2aba220b2b8cd209d9e1bb9e7a65d30a29d23439361ec31a37f",
+              "source": "INC-101",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.1
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.6578536998150618
+                  }
+                }
+              }
+            },
+            {
+              "ref": "d33b878b316050e07205e9e61e3fc5989ee8c866dfee1c18748b1d4795011014",
+              "source": "RB-01",
+              "ranking": {
+                "rrf": 0.03225806451612903,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.1
+                  },
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.5998191177684689
+                  }
+                }
+              }
+            },
+            {
+              "ref": "3522b1e0d0f42eee2aca4ef3152fcb7d3c0ed4bdcd81c511eebc6d0d33819435",
+              "source": "INC-107",
+              "ranking": {
+                "rrf": 0.015873015873015872,
+                "channels": {
+                  "cosine": {
+                    "rank": 3,
+                    "score": 0.5245169244852297
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "hybrid",
+      "query": "runbook for disk space",
+      "got": [
+        "RB-01",
+        "INC-101",
+        "RB-04"
+      ],
+      "expected": [
+        "RB-01"
+      ],
+      "latency_ms": 195.41,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "runbook for disk space",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 192.31,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "d33b878b316050e07205e9e61e3fc5989ee8c866dfee1c18748b1d4795011014",
+              "source": "RB-01",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.2
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.5684846137510153
+                  }
+                }
+              }
+            },
+            {
+              "ref": "ac5325c25444f2aba220b2b8cd209d9e1bb9e7a65d30a29d23439361ec31a37f",
+              "source": "INC-101",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.44626239262447487
+                  }
+                }
+              }
+            },
+            {
+              "ref": "2f9bc2f49675a309fe73cc7f48501dcfbcc877f7acd920afb8c8460a9c1cbb97",
+              "source": "RB-04",
+              "ranking": {
+                "rrf": 0.015873015873015872,
+                "channels": {
+                  "cosine": {
+                    "rank": 3,
+                    "score": 0.4244031237354695
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "hybrid",
+      "query": "Why did checkout become slow during compression?",
+      "got": [
+        "INC-102",
+        "INC-103",
+        "INC-107"
+      ],
+      "expected": [
+        "INC-102"
+      ],
+      "latency_ms": 242.28,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "Why did checkout become slow during compression?",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 239.21,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "4cd4e8a5fbfcc163eed231692dd8a529000fba8319ad7df0cbd1c90a4de6f440",
+              "source": "INC-102",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.4
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.7508693184805654
+                  }
+                }
+              }
+            },
+            {
+              "ref": "770a431b216cac601e8003501f4144d27620fe9943f3674e48257955cc6e35aa",
+              "source": "INC-103",
+              "ranking": {
+                "rrf": 0.031746031746031744,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 3,
+                    "score": 0.1
+                  },
+                  "cosine": {
+                    "rank": 3,
+                    "score": 0.47632959485062476
+                  }
+                }
+              }
+            },
+            {
+              "ref": "3522b1e0d0f42eee2aca4ef3152fcb7d3c0ed4bdcd81c511eebc6d0d33819435",
+              "source": "INC-107",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.1
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "hybrid",
+      "query": "runbook processor demand",
+      "got": [
+        "RB-02",
+        "INC-102",
+        "INC-103"
+      ],
+      "expected": [
+        "RB-02"
+      ],
+      "latency_ms": 189.82,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "runbook processor demand",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 186.27,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "f5cc1e671b1b43af1ff02159380a7ad143395c43676ddbd5a1b984cb0d96ecbd",
+              "source": "RB-02",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.2
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.5734615580164468
+                  }
+                }
+              }
+            },
+            {
+              "ref": "4cd4e8a5fbfcc163eed231692dd8a529000fba8319ad7df0cbd1c90a4de6f440",
+              "source": "INC-102",
+              "ranking": {
+                "rrf": 0.03225806451612903,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.1
+                  },
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.4764355901681808
+                  }
+                }
+              }
+            },
+            {
+              "ref": "770a431b216cac601e8003501f4144d27620fe9943f3674e48257955cc6e35aa",
+              "source": "INC-103",
+              "ranking": {
+                "rrf": 0.015873015873015872,
+                "channels": {
+                  "cosine": {
+                    "rank": 3,
+                    "score": 0.4487305764923546
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "hybrid",
+      "query": "why do clients wait to borrow a database connection",
+      "got": [
+        "INC-103",
+        "INC-105",
+        "RB-03"
+      ],
+      "expected": [
+        "INC-103",
+        "RB-03"
+      ],
+      "latency_ms": 223.93,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "why do clients wait to borrow a database connection",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 221.23,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "770a431b216cac601e8003501f4144d27620fe9943f3674e48257955cc6e35aa",
+              "source": "INC-103",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.5
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.705173864548654
+                  }
+                }
+              }
+            },
+            {
+              "ref": "040dd6ffabe2fb10869ddef511d10bdabb9fc3e74ee254dd629f8e1814ff4eff",
+              "source": "INC-105",
+              "ranking": {
+                "rrf": 0.03200204813108039,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 3,
+                    "score": 0.2
+                  },
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.5342284277780552
+                  }
+                }
+              }
+            },
+            {
+              "ref": "092bab87bf1992680692509c10751df5878375be9665280360ce2f016bd3755f",
+              "source": "RB-03",
+              "ranking": {
+                "rrf": 0.030834914611005692,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.2
+                  },
+                  "cosine": {
+                    "rank": 8,
+                    "score": 0.4510912444916031
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "hybrid",
+      "query": "pool exhausted missing release",
+      "got": [
+        "INC-103",
+        "RB-03",
+        "INC-107"
+      ],
+      "expected": [
+        "INC-103",
+        "RB-03"
+      ],
+      "latency_ms": 183.15,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "pool exhausted missing release",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 180.41,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "770a431b216cac601e8003501f4144d27620fe9943f3674e48257955cc6e35aa",
+              "source": "INC-103",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.4
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.6093306746492531
+                  }
+                }
+              }
+            },
+            {
+              "ref": "092bab87bf1992680692509c10751df5878375be9665280360ce2f016bd3755f",
+              "source": "RB-03",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.2
+                  }
+                }
+              }
+            },
+            {
+              "ref": "3522b1e0d0f42eee2aca4ef3152fcb7d3c0ed4bdcd81c511eebc6d0d33819435",
+              "source": "INC-107",
+              "ranking": {
+                "rrf": 0.015873015873015872,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 3,
+                    "score": 0.1
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "hybrid",
+      "query": "resident memory limit killed container",
+      "got": [
+        "INC-104",
+        "INC-101",
+        "RB-01"
+      ],
+      "expected": [
+        "INC-104"
+      ],
+      "latency_ms": 182.02,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "resident memory limit killed container",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 179.26,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "80b63d42f4f5ceba1650ec273a2573e749839f1d4924c22db844b748c67d0ae5",
+              "source": "INC-104",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.6
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.6438289537837616
+                  }
+                }
+              }
+            },
+            {
+              "ref": "ac5325c25444f2aba220b2b8cd209d9e1bb9e7a65d30a29d23439361ec31a37f",
+              "source": "INC-101",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.4379929713023364
+                  }
+                }
+              }
+            },
+            {
+              "ref": "d33b878b316050e07205e9e61e3fc5989ee8c866dfee1c18748b1d4795011014",
+              "source": "RB-01",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.1
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "hybrid",
+      "query": "name lookup fails but numeric addresses work",
+      "got": [
+        "INC-105",
+        "INC-108",
+        "INC-109"
+      ],
+      "expected": [
+        "INC-105"
+      ],
+      "latency_ms": 197.84,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "name lookup fails but numeric addresses work",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 195.88,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "040dd6ffabe2fb10869ddef511d10bdabb9fc3e74ee254dd629f8e1814ff4eff",
+              "source": "INC-105",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.3
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.6080624670759004
+                  }
+                }
+              }
+            },
+            {
+              "ref": "7cd3fe1db4790adc2570472112e571dc500f1b9e5f679fa6142613e114f38628",
+              "source": "INC-108",
+              "ranking": {
+                "rrf": 0.03225806451612903,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.1
+                  },
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.4783908297070478
+                  }
+                }
+              }
+            },
+            {
+              "ref": "546ac6475095596d4de0c526f9cbbebede752848664c66e5d794a72ad5853aca",
+              "source": "INC-109",
+              "ranking": {
+                "rrf": 0.015873015873015872,
+                "channels": {
+                  "cosine": {
+                    "rank": 3,
+                    "score": 0.47252968117421923
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "hybrid",
+      "query": "parser rejects settings at startup",
+      "got": [
+        "INC-106"
+      ],
+      "expected": [
+        "INC-106"
+      ],
+      "latency_ms": 196.55,
+      "valid_citations": 1,
+      "trace": [
+        {
+          "query": "parser rejects settings at startup",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 193.71,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "8e917ee6d8735e0b5f03dca016f3f4857c68cd67478e8316419e003e28e24113",
+              "source": "INC-106",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.3
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.6940664077460562
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "hybrid",
+      "query": "query planner sequential scan",
+      "got": [
+        "INC-107",
+        "RB-04",
+        "RB-03"
+      ],
+      "expected": [
+        "INC-107"
+      ],
+      "latency_ms": 199.35,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "query planner sequential scan",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 196.51,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "3522b1e0d0f42eee2aca4ef3152fcb7d3c0ed4bdcd81c511eebc6d0d33819435",
+              "source": "INC-107",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.6
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.666441957222928
+                  }
+                }
+              }
+            },
+            {
+              "ref": "2f9bc2f49675a309fe73cc7f48501dcfbcc877f7acd920afb8c8460a9c1cbb97",
+              "source": "RB-04",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.512899545508749
+                  }
+                }
+              }
+            },
+            {
+              "ref": "092bab87bf1992680692509c10751df5878375be9665280360ce2f016bd3755f",
+              "source": "RB-03",
+              "ranking": {
+                "rrf": 0.015873015873015872,
+                "channels": {
+                  "cosine": {
+                    "rank": 3,
+                    "score": 0.4764017122510166
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "hybrid",
+      "query": "TLS handshake failure in payment service",
+      "got": [
+        "INC-108",
+        "INC-110",
+        "INC-109"
+      ],
+      "expected": [
+        "INC-108"
+      ],
+      "latency_ms": 188.76,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "TLS handshake failure in payment service",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 186.01,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "7cd3fe1db4790adc2570472112e571dc500f1b9e5f679fa6142613e114f38628",
+              "source": "INC-108",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.3
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.8152505603361616
+                  }
+                }
+              }
+            },
+            {
+              "ref": "8692b94b218f50564fc15d855d6781cc5301de463b81d88070acb5d6dd3af6fc",
+              "source": "INC-110",
+              "ranking": {
+                "rrf": 0.031754032258064516,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.2
+                  },
+                  "cosine": {
+                    "rank": 4,
+                    "score": 0.5254075274601268
+                  }
+                }
+              }
+            },
+            {
+              "ref": "546ac6475095596d4de0c526f9cbbebede752848664c66e5d794a72ad5853aca",
+              "source": "INC-109",
+              "ranking": {
+                "rrf": 0.030798389007344232,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 7,
+                    "score": 0.1
+                  },
+                  "cosine": {
+                    "rank": 3,
+                    "score": 0.5335551104278182
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "hybrid",
+      "query": "INC-109",
+      "got": [],
+      "expected": [
+        "INC-109"
+      ],
+      "latency_ms": 164.4,
+      "valid_citations": 0,
+      "trace": [
+        {
+          "query": "INC-109",
+          "strategy": "hybrid",
+          "relevant": false,
+          "elapsed_ms": 161.56,
+          "warnings": [],
+          "citations": []
+        }
+      ]
+    },
+    {
+      "mode": "hybrid",
+      "query": "packet loss on application link",
+      "got": [
+        "INC-110",
+        "INC-102",
+        "INC-103"
+      ],
+      "expected": [
+        "INC-110"
+      ],
+      "latency_ms": 184.65,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "packet loss on application link",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 181.87,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "8692b94b218f50564fc15d855d6781cc5301de463b81d88070acb5d6dd3af6fc",
+              "source": "INC-110",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.5
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.711683895682139
+                  }
+                }
+              }
+            },
+            {
+              "ref": "4cd4e8a5fbfcc163eed231692dd8a529000fba8319ad7df0cbd1c90a4de6f440",
+              "source": "INC-102",
+              "ranking": {
+                "rrf": 0.0315136476426799,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.1
+                  },
+                  "cosine": {
+                    "rank": 5,
+                    "score": 0.4666727145467039
+                  }
+                }
+              }
+            },
+            {
+              "ref": "770a431b216cac601e8003501f4144d27620fe9943f3674e48257955cc6e35aa",
+              "source": "INC-103",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.5376013978953283
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "hybrid",
+      "query": "runbook for clock drift",
+      "got": [
+        "RB-05"
+      ],
+      "expected": [
+        "RB-05"
+      ],
+      "latency_ms": 171.12,
+      "valid_citations": 1,
+      "trace": [
+        {
+          "query": "runbook for clock drift",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 168.75,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "f039a4d18e90ee21de7c9c73e1fd471a9196a91412d87cb3fae7ef00c6d43f70",
+              "source": "RB-05",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.2
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.5580576574567917
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "hybrid",
+      "query": "backup restore rehearsal",
+      "got": [
+        "RB-04",
+        "INC-101",
+        "INC-103"
+      ],
+      "expected": [
+        "RB-04"
+      ],
+      "latency_ms": 204.15,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "backup restore rehearsal",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 202.48,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "2f9bc2f49675a309fe73cc7f48501dcfbcc877f7acd920afb8c8460a9c1cbb97",
+              "source": "RB-04",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.4
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.722778230607268
+                  }
+                }
+              }
+            },
+            {
+              "ref": "ac5325c25444f2aba220b2b8cd209d9e1bb9e7a65d30a29d23439361ec31a37f",
+              "source": "INC-101",
+              "ranking": {
+                "rrf": 0.0315136476426799,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.1
+                  },
+                  "cosine": {
+                    "rank": 5,
+                    "score": 0.43368511388150144
+                  }
+                }
+              }
+            },
+            {
+              "ref": "770a431b216cac601e8003501f4144d27620fe9943f3674e48257955cc6e35aa",
+              "source": "INC-103",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.459124825470244
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "reranked",
+      "query": "SQLITE_FULL",
+      "got": [
+        "INC-101",
+        "RB-01",
+        "INC-107"
+      ],
+      "expected": [
+        "INC-101",
+        "RB-01"
+      ],
+      "latency_ms": 254.7,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "SQLITE_FULL",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 252.17,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "ac5325c25444f2aba220b2b8cd209d9e1bb9e7a65d30a29d23439361ec31a37f",
+              "source": "INC-101",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.1
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.6578536998150618
+                  }
+                },
+                "rerank": 0.9979462027549744
+              }
+            },
+            {
+              "ref": "d33b878b316050e07205e9e61e3fc5989ee8c866dfee1c18748b1d4795011014",
+              "source": "RB-01",
+              "ranking": {
+                "rrf": 0.03225806451612903,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.1
+                  },
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.5998191177684689
+                  }
+                },
+                "rerank": 0.9864037036895752
+              }
+            },
+            {
+              "ref": "3522b1e0d0f42eee2aca4ef3152fcb7d3c0ed4bdcd81c511eebc6d0d33819435",
+              "source": "INC-107",
+              "ranking": {
+                "rrf": 0.015873015873015872,
+                "channels": {
+                  "cosine": {
+                    "rank": 3,
+                    "score": 0.5245169244852297
+                  }
+                },
+                "rerank": 0.027092741802334785
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "reranked",
+      "query": "runbook for disk space",
+      "got": [
+        "RB-01",
+        "INC-107",
+        "RB-04"
+      ],
+      "expected": [
+        "RB-01"
+      ],
+      "latency_ms": 259.42,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "runbook for disk space",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 256.81,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "d33b878b316050e07205e9e61e3fc5989ee8c866dfee1c18748b1d4795011014",
+              "source": "RB-01",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.2
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.5684846137510153
+                  }
+                },
+                "rerank": 0.04972222074866295
+              }
+            },
+            {
+              "ref": "3522b1e0d0f42eee2aca4ef3152fcb7d3c0ed4bdcd81c511eebc6d0d33819435",
+              "source": "INC-107",
+              "ranking": {
+                "rrf": 0.015625,
+                "channels": {
+                  "cosine": {
+                    "rank": 4,
+                    "score": 0.4240435976800583
+                  }
+                },
+                "rerank": 1.0884906259889249e-05
+              }
+            },
+            {
+              "ref": "2f9bc2f49675a309fe73cc7f48501dcfbcc877f7acd920afb8c8460a9c1cbb97",
+              "source": "RB-04",
+              "ranking": {
+                "rrf": 0.015873015873015872,
+                "channels": {
+                  "cosine": {
+                    "rank": 3,
+                    "score": 0.4244031237354695
+                  }
+                },
+                "rerank": 1.0859535905183293e-05
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "reranked",
+      "query": "Why did checkout become slow during compression?",
+      "got": [
+        "INC-102",
+        "INC-103",
+        "INC-107"
+      ],
+      "expected": [
+        "INC-102"
+      ],
+      "latency_ms": 338.31,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "Why did checkout become slow during compression?",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 335.8,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "4cd4e8a5fbfcc163eed231692dd8a529000fba8319ad7df0cbd1c90a4de6f440",
+              "source": "INC-102",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.4
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.7508693184805654
+                  }
+                },
+                "rerank": 0.9989000558853149
+              }
+            },
+            {
+              "ref": "770a431b216cac601e8003501f4144d27620fe9943f3674e48257955cc6e35aa",
+              "source": "INC-103",
+              "ranking": {
+                "rrf": 0.031746031746031744,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 3,
+                    "score": 0.1
+                  },
+                  "cosine": {
+                    "rank": 3,
+                    "score": 0.47632959485062476
+                  }
+                },
+                "rerank": 0.017272917553782463
+              }
+            },
+            {
+              "ref": "3522b1e0d0f42eee2aca4ef3152fcb7d3c0ed4bdcd81c511eebc6d0d33819435",
+              "source": "INC-107",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.1
+                  }
+                },
+                "rerank": 0.001660573179833591
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "reranked",
+      "query": "runbook processor demand",
+      "got": [
+        "RB-02",
+        "INC-102",
+        "INC-103"
+      ],
+      "expected": [
+        "RB-02"
+      ],
+      "latency_ms": 233.51,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "runbook processor demand",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 230.9,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "f5cc1e671b1b43af1ff02159380a7ad143395c43676ddbd5a1b984cb0d96ecbd",
+              "source": "RB-02",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.2
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.5734615580164468
+                  }
+                },
+                "rerank": 0.006575406063348055
+              }
+            },
+            {
+              "ref": "4cd4e8a5fbfcc163eed231692dd8a529000fba8319ad7df0cbd1c90a4de6f440",
+              "source": "INC-102",
+              "ranking": {
+                "rrf": 0.03225806451612903,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.1
+                  },
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.4764355901681808
+                  }
+                },
+                "rerank": 1.9398821677896194e-05
+              }
+            },
+            {
+              "ref": "770a431b216cac601e8003501f4144d27620fe9943f3674e48257955cc6e35aa",
+              "source": "INC-103",
+              "ranking": {
+                "rrf": 0.015873015873015872,
+                "channels": {
+                  "cosine": {
+                    "rank": 3,
+                    "score": 0.4487305764923546
+                  }
+                },
+                "rerank": 1.0581234164419584e-05
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "reranked",
+      "query": "why do clients wait to borrow a database connection",
+      "got": [
+        "INC-103",
+        "INC-105",
+        "INC-107"
+      ],
+      "expected": [
+        "INC-103",
+        "RB-03"
+      ],
+      "latency_ms": 344.9,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "why do clients wait to borrow a database connection",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 342.88,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "770a431b216cac601e8003501f4144d27620fe9943f3674e48257955cc6e35aa",
+              "source": "INC-103",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.5
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.705173864548654
+                  }
+                },
+                "rerank": 0.9626296758651733
+              }
+            },
+            {
+              "ref": "040dd6ffabe2fb10869ddef511d10bdabb9fc3e74ee254dd629f8e1814ff4eff",
+              "source": "INC-105",
+              "ranking": {
+                "rrf": 0.03200204813108039,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 3,
+                    "score": 0.2
+                  },
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.5342284277780552
+                  }
+                },
+                "rerank": 7.937096961541101e-05
+              }
+            },
+            {
+              "ref": "3522b1e0d0f42eee2aca4ef3152fcb7d3c0ed4bdcd81c511eebc6d0d33819435",
+              "source": "INC-107",
+              "ranking": {
+                "rrf": 0.030309988518943745,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 5,
+                    "score": 0.1
+                  },
+                  "cosine": {
+                    "rank": 7,
+                    "score": 0.4706728089602886
+                  }
+                },
+                "rerank": 1.4705733519804198e-05
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "reranked",
+      "query": "pool exhausted missing release",
+      "got": [
+        "INC-103",
+        "RB-03",
+        "INC-109"
+      ],
+      "expected": [
+        "INC-103",
+        "RB-03"
+      ],
+      "latency_ms": 202.33,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "pool exhausted missing release",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 200.22,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "770a431b216cac601e8003501f4144d27620fe9943f3674e48257955cc6e35aa",
+              "source": "INC-103",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.4
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.6093306746492531
+                  }
+                },
+                "rerank": 0.9968900084495544
+              }
+            },
+            {
+              "ref": "092bab87bf1992680692509c10751df5878375be9665280360ce2f016bd3755f",
+              "source": "RB-03",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.2
+                  }
+                },
+                "rerank": 4.6829369239276275e-05
+              }
+            },
+            {
+              "ref": "546ac6475095596d4de0c526f9cbbebede752848664c66e5d794a72ad5853aca",
+              "source": "INC-109",
+              "ranking": {
+                "rrf": 0.015625,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 4,
+                    "score": 0.1
+                  }
+                },
+                "rerank": 1.4344957889989018e-05
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "reranked",
+      "query": "resident memory limit killed container",
+      "got": [
+        "INC-104",
+        "RB-01",
+        "INC-101"
+      ],
+      "expected": [
+        "INC-104"
+      ],
+      "latency_ms": 246.1,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "resident memory limit killed container",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 244.06,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "80b63d42f4f5ceba1650ec273a2573e749839f1d4924c22db844b748c67d0ae5",
+              "source": "INC-104",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.6
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.6438289537837616
+                  }
+                },
+                "rerank": 0.9983276724815369
+              }
+            },
+            {
+              "ref": "d33b878b316050e07205e9e61e3fc5989ee8c866dfee1c18748b1d4795011014",
+              "source": "RB-01",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.1
+                  }
+                },
+                "rerank": 1.0871005542867351e-05
+              }
+            },
+            {
+              "ref": "ac5325c25444f2aba220b2b8cd209d9e1bb9e7a65d30a29d23439361ec31a37f",
+              "source": "INC-101",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.4379929713023364
+                  }
+                },
+                "rerank": 1.077294200513279e-05
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "reranked",
+      "query": "name lookup fails but numeric addresses work",
+      "got": [
+        "INC-105",
+        "INC-106",
+        "INC-108"
+      ],
+      "expected": [
+        "INC-105"
+      ],
+      "latency_ms": 288.89,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "name lookup fails but numeric addresses work",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 286.41,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "040dd6ffabe2fb10869ddef511d10bdabb9fc3e74ee254dd629f8e1814ff4eff",
+              "source": "INC-105",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.3
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.6080624670759004
+                  }
+                },
+                "rerank": 0.9084294438362122
+              }
+            },
+            {
+              "ref": "8e917ee6d8735e0b5f03dca016f3f4857c68cd67478e8316419e003e28e24113",
+              "source": "INC-106",
+              "ranking": {
+                "rrf": 0.015151515151515152,
+                "channels": {
+                  "cosine": {
+                    "rank": 6,
+                    "score": 0.4464001485347521
+                  }
+                },
+                "rerank": 1.297187372983899e-05
+              }
+            },
+            {
+              "ref": "7cd3fe1db4790adc2570472112e571dc500f1b9e5f679fa6142613e114f38628",
+              "source": "INC-108",
+              "ranking": {
+                "rrf": 0.03225806451612903,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.1
+                  },
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.4783908297070478
+                  }
+                },
+                "rerank": 1.2143890671723057e-05
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "reranked",
+      "query": "parser rejects settings at startup",
+      "got": [
+        "INC-106"
+      ],
+      "expected": [
+        "INC-106"
+      ],
+      "latency_ms": 222.0,
+      "valid_citations": 1,
+      "trace": [
+        {
+          "query": "parser rejects settings at startup",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 219.2,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "8e917ee6d8735e0b5f03dca016f3f4857c68cd67478e8316419e003e28e24113",
+              "source": "INC-106",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.3
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.6940664077460562
+                  }
+                },
+                "rerank": 0.9980720281600952
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "reranked",
+      "query": "query planner sequential scan",
+      "got": [
+        "INC-107",
+        "RB-02",
+        "RB-04"
+      ],
+      "expected": [
+        "INC-107"
+      ],
+      "latency_ms": 253.96,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "query planner sequential scan",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 250.93,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "3522b1e0d0f42eee2aca4ef3152fcb7d3c0ed4bdcd81c511eebc6d0d33819435",
+              "source": "INC-107",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.6
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.666441957222928
+                  }
+                },
+                "rerank": 0.9989972710609436
+              }
+            },
+            {
+              "ref": "f5cc1e671b1b43af1ff02159380a7ad143395c43676ddbd5a1b984cb0d96ecbd",
+              "source": "RB-02",
+              "ranking": {
+                "rrf": 0.015625,
+                "channels": {
+                  "cosine": {
+                    "rank": 4,
+                    "score": 0.44684042892938325
+                  }
+                },
+                "rerank": 1.1695110515574925e-05
+              }
+            },
+            {
+              "ref": "2f9bc2f49675a309fe73cc7f48501dcfbcc877f7acd920afb8c8460a9c1cbb97",
+              "source": "RB-04",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.512899545508749
+                  }
+                },
+                "rerank": 1.1239405466767494e-05
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "reranked",
+      "query": "TLS handshake failure in payment service",
+      "got": [
+        "INC-108",
+        "INC-110",
+        "INC-101"
+      ],
+      "expected": [
+        "INC-108"
+      ],
+      "latency_ms": 347.39,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "TLS handshake failure in payment service",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 344.32,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "7cd3fe1db4790adc2570472112e571dc500f1b9e5f679fa6142613e114f38628",
+              "source": "INC-108",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.3
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.8152505603361616
+                  }
+                },
+                "rerank": 0.9992889165878296
+              }
+            },
+            {
+              "ref": "8692b94b218f50564fc15d855d6781cc5301de463b81d88070acb5d6dd3af6fc",
+              "source": "INC-110",
+              "ranking": {
+                "rrf": 0.031754032258064516,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.2
+                  },
+                  "cosine": {
+                    "rank": 4,
+                    "score": 0.5254075274601268
+                  }
+                },
+                "rerank": 0.00017281988402828574
+              }
+            },
+            {
+              "ref": "ac5325c25444f2aba220b2b8cd209d9e1bb9e7a65d30a29d23439361ec31a37f",
+              "source": "INC-101",
+              "ranking": {
+                "rrf": 0.015151515151515152,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 6,
+                    "score": 0.1
+                  }
+                },
+                "rerank": 0.00012214138405397534
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "reranked",
+      "query": "INC-109",
+      "got": [],
+      "expected": [
+        "INC-109"
+      ],
+      "latency_ms": 165.58,
+      "valid_citations": 0,
+      "trace": [
+        {
+          "query": "INC-109",
+          "strategy": "hybrid",
+          "relevant": false,
+          "elapsed_ms": 162.91,
+          "warnings": [],
+          "citations": []
+        }
+      ]
+    },
+    {
+      "mode": "reranked",
+      "query": "packet loss on application link",
+      "got": [
+        "INC-110",
+        "INC-105",
+        "INC-103"
+      ],
+      "expected": [
+        "INC-110"
+      ],
+      "latency_ms": 325.17,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "packet loss on application link",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 322.04,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "8692b94b218f50564fc15d855d6781cc5301de463b81d88070acb5d6dd3af6fc",
+              "source": "INC-110",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.5
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.711683895682139
+                  }
+                },
+                "rerank": 0.998837411403656
+              }
+            },
+            {
+              "ref": "040dd6ffabe2fb10869ddef511d10bdabb9fc3e74ee254dd629f8e1814ff4eff",
+              "source": "INC-105",
+              "ranking": {
+                "rrf": 0.015151515151515152,
+                "channels": {
+                  "cosine": {
+                    "rank": 6,
+                    "score": 0.4605658720911978
+                  }
+                },
+                "rerank": 2.88118862954434e-05
+              }
+            },
+            {
+              "ref": "770a431b216cac601e8003501f4144d27620fe9943f3674e48257955cc6e35aa",
+              "source": "INC-103",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.5376013978953283
+                  }
+                },
+                "rerank": 1.8125616406905465e-05
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "reranked",
+      "query": "runbook for clock drift",
+      "got": [
+        "RB-05"
+      ],
+      "expected": [
+        "RB-05"
+      ],
+      "latency_ms": 200.05,
+      "valid_citations": 1,
+      "trace": [
+        {
+          "query": "runbook for clock drift",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 197.62,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "f039a4d18e90ee21de7c9c73e1fd471a9196a91412d87cb3fae7ef00c6d43f70",
+              "source": "RB-05",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.2
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.5580576574567917
+                  }
+                },
+                "rerank": 0.5953767895698547
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "reranked",
+      "query": "backup restore rehearsal",
+      "got": [
+        "RB-04",
+        "INC-101",
+        "INC-109"
+      ],
+      "expected": [
+        "RB-04"
+      ],
+      "latency_ms": 273.31,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "backup restore rehearsal",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 270.93,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "2f9bc2f49675a309fe73cc7f48501dcfbcc877f7acd920afb8c8460a9c1cbb97",
+              "source": "RB-04",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.4
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.722778230607268
+                  }
+                },
+                "rerank": 0.9992018342018127
+              }
+            },
+            {
+              "ref": "ac5325c25444f2aba220b2b8cd209d9e1bb9e7a65d30a29d23439361ec31a37f",
+              "source": "INC-101",
+              "ranking": {
+                "rrf": 0.0315136476426799,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.1
+                  },
+                  "cosine": {
+                    "rank": 5,
+                    "score": 0.43368511388150144
+                  }
+                },
+                "rerank": 1.5502417227253318e-05
+              }
+            },
+            {
+              "ref": "546ac6475095596d4de0c526f9cbbebede752848664c66e5d794a72ad5853aca",
+              "source": "INC-109",
+              "ranking": {
+                "rrf": 0.015625,
+                "channels": {
+                  "cosine": {
+                    "rank": 4,
+                    "score": 0.4415430759464245
+                  }
+                },
+                "rerank": 1.1929697393497918e-05
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "adaptive",
+      "query": "SQLITE_FULL",
+      "got": [
+        "INC-101",
+        "RB-01"
+      ],
+      "expected": [
+        "INC-101",
+        "RB-01"
+      ],
+      "latency_ms": 52.39,
+      "valid_citations": 2,
+      "trace": [
+        {
+          "query": "SQLITE_FULL",
+          "strategy": "keyword",
+          "relevant": true,
+          "elapsed_ms": 48.75,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "ac5325c25444f2aba220b2b8cd209d9e1bb9e7a65d30a29d23439361ec31a37f",
+              "source": "INC-101",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.1
+                  }
+                },
+                "rerank": 0.9979947805404663
+              }
+            },
+            {
+              "ref": "d33b878b316050e07205e9e61e3fc5989ee8c866dfee1c18748b1d4795011014",
+              "source": "RB-01",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.1
+                  }
+                },
+                "rerank": 0.9859908223152161
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "adaptive",
+      "query": "runbook for disk space",
+      "got": [
+        "RB-01",
+        "RB-04"
+      ],
+      "expected": [
+        "RB-01"
+      ],
+      "latency_ms": 193.95,
+      "valid_citations": 2,
+      "trace": [
+        {
+          "query": "runbook for disk space",
+          "strategy": "runbook",
+          "relevant": true,
+          "elapsed_ms": 191.24,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "d33b878b316050e07205e9e61e3fc5989ee8c866dfee1c18748b1d4795011014",
+              "source": "RB-01",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.2
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.5684846137510153
+                  }
+                },
+                "rerank": 0.04111969470977783
+              }
+            },
+            {
+              "ref": "2f9bc2f49675a309fe73cc7f48501dcfbcc877f7acd920afb8c8460a9c1cbb97",
+              "source": "RB-04",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.4244031237354695
+                  }
+                },
+                "rerank": 1.0857226698135491e-05
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "adaptive",
+      "query": "Why did checkout become slow during compression?",
+      "got": [
+        "INC-102",
+        "INC-103",
+        "INC-106"
+      ],
+      "expected": [
+        "INC-102"
+      ],
+      "latency_ms": 288.97,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "Why did checkout become slow during compression?",
+          "strategy": "semantic",
+          "relevant": true,
+          "elapsed_ms": 285.27,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "4cd4e8a5fbfcc163eed231692dd8a529000fba8319ad7df0cbd1c90a4de6f440",
+              "source": "INC-102",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.7508693184805654
+                  }
+                },
+                "rerank": 0.9989708662033081
+              }
+            },
+            {
+              "ref": "770a431b216cac601e8003501f4144d27620fe9943f3674e48257955cc6e35aa",
+              "source": "INC-103",
+              "ranking": {
+                "rrf": 0.015873015873015872,
+                "channels": {
+                  "cosine": {
+                    "rank": 3,
+                    "score": 0.47632959485062476
+                  }
+                },
+                "rerank": 0.016328956931829453
+              }
+            },
+            {
+              "ref": "8e917ee6d8735e0b5f03dca016f3f4857c68cd67478e8316419e003e28e24113",
+              "source": "INC-106",
+              "ranking": {
+                "rrf": 0.014925373134328358,
+                "channels": {
+                  "cosine": {
+                    "rank": 7,
+                    "score": 0.42544818682916463
+                  }
+                },
+                "rerank": 1.6799214790808037e-05
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "adaptive",
+      "query": "runbook processor demand",
+      "got": [
+        "RB-02"
+      ],
+      "expected": [
+        "RB-02"
+      ],
+      "latency_ms": 203.03,
+      "valid_citations": 1,
+      "trace": [
+        {
+          "query": "runbook processor demand",
+          "strategy": "runbook",
+          "relevant": true,
+          "elapsed_ms": 200.51,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "f5cc1e671b1b43af1ff02159380a7ad143395c43676ddbd5a1b984cb0d96ecbd",
+              "source": "RB-02",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.2
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.5734615580164468
+                  }
+                },
+                "rerank": 0.011074425652623177
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "adaptive",
+      "query": "why do clients wait to borrow a database connection",
+      "got": [
+        "INC-103",
+        "INC-105",
+        "INC-107"
+      ],
+      "expected": [
+        "INC-103",
+        "RB-03"
+      ],
+      "latency_ms": 338.66,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "why do clients wait to borrow a database connection",
+          "strategy": "semantic",
+          "relevant": true,
+          "elapsed_ms": 336.83,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "770a431b216cac601e8003501f4144d27620fe9943f3674e48257955cc6e35aa",
+              "source": "INC-103",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.705173864548654
+                  }
+                },
+                "rerank": 0.9485116004943848
+              }
+            },
+            {
+              "ref": "040dd6ffabe2fb10869ddef511d10bdabb9fc3e74ee254dd629f8e1814ff4eff",
+              "source": "INC-105",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.5342284277780552
+                  }
+                },
+                "rerank": 8.358948980458081e-05
+              }
+            },
+            {
+              "ref": "3522b1e0d0f42eee2aca4ef3152fcb7d3c0ed4bdcd81c511eebc6d0d33819435",
+              "source": "INC-107",
+              "ranking": {
+                "rrf": 0.014925373134328358,
+                "channels": {
+                  "cosine": {
+                    "rank": 7,
+                    "score": 0.4706728089602886
+                  }
+                },
+                "rerank": 1.5468644050997682e-05
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "adaptive",
+      "query": "pool exhausted missing release",
+      "got": [
+        "INC-103",
+        "RB-03",
+        "INC-109"
+      ],
+      "expected": [
+        "INC-103",
+        "RB-03"
+      ],
+      "latency_ms": 211.35,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "pool exhausted missing release",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 208.77,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "770a431b216cac601e8003501f4144d27620fe9943f3674e48257955cc6e35aa",
+              "source": "INC-103",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.4
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.6093306746492531
+                  }
+                },
+                "rerank": 0.9968900084495544
+              }
+            },
+            {
+              "ref": "092bab87bf1992680692509c10751df5878375be9665280360ce2f016bd3755f",
+              "source": "RB-03",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.2
+                  }
+                },
+                "rerank": 4.6829369239276275e-05
+              }
+            },
+            {
+              "ref": "546ac6475095596d4de0c526f9cbbebede752848664c66e5d794a72ad5853aca",
+              "source": "INC-109",
+              "ranking": {
+                "rrf": 0.015625,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 4,
+                    "score": 0.1
+                  }
+                },
+                "rerank": 1.4344957889989018e-05
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "adaptive",
+      "query": "resident memory limit killed container",
+      "got": [
+        "INC-104",
+        "RB-01",
+        "INC-101"
+      ],
+      "expected": [
+        "INC-104"
+      ],
+      "latency_ms": 233.78,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "resident memory limit killed container",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 231.31,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "80b63d42f4f5ceba1650ec273a2573e749839f1d4924c22db844b748c67d0ae5",
+              "source": "INC-104",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.6
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.6438289537837616
+                  }
+                },
+                "rerank": 0.9983276724815369
+              }
+            },
+            {
+              "ref": "d33b878b316050e07205e9e61e3fc5989ee8c866dfee1c18748b1d4795011014",
+              "source": "RB-01",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.1
+                  }
+                },
+                "rerank": 1.0871005542867351e-05
+              }
+            },
+            {
+              "ref": "ac5325c25444f2aba220b2b8cd209d9e1bb9e7a65d30a29d23439361ec31a37f",
+              "source": "INC-101",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.4379929713023364
+                  }
+                },
+                "rerank": 1.077294200513279e-05
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "adaptive",
+      "query": "name lookup fails but numeric addresses work",
+      "got": [
+        "INC-105",
+        "INC-106",
+        "INC-108"
+      ],
+      "expected": [
+        "INC-105"
+      ],
+      "latency_ms": 301.74,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "name lookup fails but numeric addresses work",
+          "strategy": "semantic",
+          "relevant": true,
+          "elapsed_ms": 299.37,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "040dd6ffabe2fb10869ddef511d10bdabb9fc3e74ee254dd629f8e1814ff4eff",
+              "source": "INC-105",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.6080624670759004
+                  }
+                },
+                "rerank": 0.9084294438362122
+              }
+            },
+            {
+              "ref": "8e917ee6d8735e0b5f03dca016f3f4857c68cd67478e8316419e003e28e24113",
+              "source": "INC-106",
+              "ranking": {
+                "rrf": 0.015151515151515152,
+                "channels": {
+                  "cosine": {
+                    "rank": 6,
+                    "score": 0.4464001485347521
+                  }
+                },
+                "rerank": 1.297187372983899e-05
+              }
+            },
+            {
+              "ref": "7cd3fe1db4790adc2570472112e571dc500f1b9e5f679fa6142613e114f38628",
+              "source": "INC-108",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.4783908297070478
+                  }
+                },
+                "rerank": 1.2143890671723057e-05
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "adaptive",
+      "query": "parser rejects settings at startup",
+      "got": [
+        "INC-106"
+      ],
+      "expected": [
+        "INC-106"
+      ],
+      "latency_ms": 262.96,
+      "valid_citations": 1,
+      "trace": [
+        {
+          "query": "parser rejects settings at startup",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 260.43,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "8e917ee6d8735e0b5f03dca016f3f4857c68cd67478e8316419e003e28e24113",
+              "source": "INC-106",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.3
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.6940664077460562
+                  }
+                },
+                "rerank": 0.9980720281600952
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "adaptive",
+      "query": "query planner sequential scan",
+      "got": [
+        "INC-107",
+        "RB-02",
+        "RB-04"
+      ],
+      "expected": [
+        "INC-107"
+      ],
+      "latency_ms": 289.97,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "query planner sequential scan",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 287.17,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "3522b1e0d0f42eee2aca4ef3152fcb7d3c0ed4bdcd81c511eebc6d0d33819435",
+              "source": "INC-107",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.6
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.666441957222928
+                  }
+                },
+                "rerank": 0.9989972710609436
+              }
+            },
+            {
+              "ref": "f5cc1e671b1b43af1ff02159380a7ad143395c43676ddbd5a1b984cb0d96ecbd",
+              "source": "RB-02",
+              "ranking": {
+                "rrf": 0.015625,
+                "channels": {
+                  "cosine": {
+                    "rank": 4,
+                    "score": 0.44684042892938325
+                  }
+                },
+                "rerank": 1.1695110515574925e-05
+              }
+            },
+            {
+              "ref": "2f9bc2f49675a309fe73cc7f48501dcfbcc877f7acd920afb8c8460a9c1cbb97",
+              "source": "RB-04",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.512899545508749
+                  }
+                },
+                "rerank": 1.1239405466767494e-05
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "adaptive",
+      "query": "TLS handshake failure in payment service",
+      "got": [
+        "INC-108",
+        "INC-110",
+        "INC-105"
+      ],
+      "expected": [
+        "INC-108"
+      ],
+      "latency_ms": 480.6,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "TLS handshake failure in payment service",
+          "strategy": "semantic",
+          "relevant": true,
+          "elapsed_ms": 477.9,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "7cd3fe1db4790adc2570472112e571dc500f1b9e5f679fa6142613e114f38628",
+              "source": "INC-108",
+              "ranking": {
+                "rrf": 0.01639344262295082,
+                "channels": {
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.8152505603361616
+                  }
+                },
+                "rerank": 0.9992350339889526
+              }
+            },
+            {
+              "ref": "8692b94b218f50564fc15d855d6781cc5301de463b81d88070acb5d6dd3af6fc",
+              "source": "INC-110",
+              "ranking": {
+                "rrf": 0.015625,
+                "channels": {
+                  "cosine": {
+                    "rank": 4,
+                    "score": 0.5254075274601268
+                  }
+                },
+                "rerank": 0.00019275187514722347
+              }
+            },
+            {
+              "ref": "040dd6ffabe2fb10869ddef511d10bdabb9fc3e74ee254dd629f8e1814ff4eff",
+              "source": "INC-105",
+              "ranking": {
+                "rrf": 0.015384615384615385,
+                "channels": {
+                  "cosine": {
+                    "rank": 5,
+                    "score": 0.5169520130611249
+                  }
+                },
+                "rerank": 2.0390642021084204e-05
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "adaptive",
+      "query": "INC-109",
+      "got": [
+        "INC-109"
+      ],
+      "expected": [
+        "INC-109"
+      ],
+      "latency_ms": 13.37,
+      "valid_citations": 1,
+      "trace": [
+        {
+          "query": "INC-109",
+          "strategy": "metadata",
+          "relevant": true,
+          "elapsed_ms": 10.98,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "546ac6475095596d4de0c526f9cbbebede752848664c66e5d794a72ad5853aca",
+              "source": "INC-109",
+              "ranking": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "adaptive",
+      "query": "packet loss on application link",
+      "got": [
+        "INC-110",
+        "INC-105",
+        "INC-103"
+      ],
+      "expected": [
+        "INC-110"
+      ],
+      "latency_ms": 240.11,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "packet loss on application link",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 238.08,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "8692b94b218f50564fc15d855d6781cc5301de463b81d88070acb5d6dd3af6fc",
+              "source": "INC-110",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.5
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.711683895682139
+                  }
+                },
+                "rerank": 0.998837411403656
+              }
+            },
+            {
+              "ref": "040dd6ffabe2fb10869ddef511d10bdabb9fc3e74ee254dd629f8e1814ff4eff",
+              "source": "INC-105",
+              "ranking": {
+                "rrf": 0.015151515151515152,
+                "channels": {
+                  "cosine": {
+                    "rank": 6,
+                    "score": 0.4605658720911978
+                  }
+                },
+                "rerank": 2.88118862954434e-05
+              }
+            },
+            {
+              "ref": "770a431b216cac601e8003501f4144d27620fe9943f3674e48257955cc6e35aa",
+              "source": "INC-103",
+              "ranking": {
+                "rrf": 0.016129032258064516,
+                "channels": {
+                  "cosine": {
+                    "rank": 2,
+                    "score": 0.5376013978953283
+                  }
+                },
+                "rerank": 1.8125616406905465e-05
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "adaptive",
+      "query": "runbook for clock drift",
+      "got": [
+        "RB-05"
+      ],
+      "expected": [
+        "RB-05"
+      ],
+      "latency_ms": 166.71,
+      "valid_citations": 1,
+      "trace": [
+        {
+          "query": "runbook for clock drift",
+          "strategy": "runbook",
+          "relevant": true,
+          "elapsed_ms": 164.74,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "f039a4d18e90ee21de7c9c73e1fd471a9196a91412d87cb3fae7ef00c6d43f70",
+              "source": "RB-05",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.2
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.5580576574567917
+                  }
+                },
+                "rerank": 0.5953767895698547
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "adaptive",
+      "query": "backup restore rehearsal",
+      "got": [
+        "RB-04",
+        "INC-101",
+        "INC-109"
+      ],
+      "expected": [
+        "RB-04"
+      ],
+      "latency_ms": 250.39,
+      "valid_citations": 3,
+      "trace": [
+        {
+          "query": "backup restore rehearsal",
+          "strategy": "hybrid",
+          "relevant": true,
+          "elapsed_ms": 247.36,
+          "warnings": [],
+          "citations": [
+            {
+              "ref": "2f9bc2f49675a309fe73cc7f48501dcfbcc877f7acd920afb8c8460a9c1cbb97",
+              "source": "RB-04",
+              "ranking": {
+                "rrf": 0.03278688524590164,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 1,
+                    "score": 0.4
+                  },
+                  "cosine": {
+                    "rank": 1,
+                    "score": 0.722778230607268
+                  }
+                },
+                "rerank": 0.9992018342018127
+              }
+            },
+            {
+              "ref": "ac5325c25444f2aba220b2b8cd209d9e1bb9e7a65d30a29d23439361ec31a37f",
+              "source": "INC-101",
+              "ranking": {
+                "rrf": 0.0315136476426799,
+                "channels": {
+                  "postgres_fts": {
+                    "rank": 2,
+                    "score": 0.1
+                  },
+                  "cosine": {
+                    "rank": 5,
+                    "score": 0.43368511388150144
+                  }
+                },
+                "rerank": 1.5502417227253318e-05
+              }
+            },
+            {
+              "ref": "546ac6475095596d4de0c526f9cbbebede752848664c66e5d794a72ad5853aca",
+              "source": "INC-109",
+              "ranking": {
+                "rrf": 0.015625,
+                "channels": {
+                  "cosine": {
+                    "rank": 4,
+                    "score": 0.4415430759464245
+                  }
+                },
+                "rerank": 1.1929697393497918e-05
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

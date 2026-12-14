@@ -1,0 +1,435 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Tracewell RCA · Local PostgreSQL architecture",
+    "output": ".archify/architecture-rca-platform-20261214-021634/rca-platform.html",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/nitheeshkumarth-byte/RCA_Agent.git",
+      "revision": "dd839c2e1752b0fa5216291c278ea3dcd17b7d38",
+      "link_mode": "local-only"
+    }
+  },
+  "components": [
+    {
+      "id": "console",
+      "type": "frontend",
+      "label": "React workbench",
+      "sublabel": "Simulate alerts and review",
+      "pos": [
+        40,
+        244
+      ],
+      "size": [
+        182,
+        78
+      ],
+      "sources": [
+        {
+          "path": "frontend/src/main.tsx",
+          "line": 150,
+          "end_line": 202
+        },
+        {
+          "path": "frontend/src/main.tsx",
+          "line": 638,
+          "end_line": 745
+        },
+        {
+          "path": "scripts/postgres-demo.ps1",
+          "line": 13,
+          "end_line": 24
+        }
+      ]
+    },
+    {
+      "id": "gateway",
+      "type": "backend",
+      "label": "FastAPI gateway",
+      "sublabel": "Deduplicate and check reviews",
+      "pos": [
+        350,
+        244
+      ],
+      "size": [
+        182,
+        78
+      ],
+      "sources": [
+        {
+          "path": "backend/app/main.py",
+          "line": 136,
+          "end_line": 198
+        },
+        {
+          "path": "backend/app/main.py",
+          "line": 228,
+          "end_line": 257
+        },
+        {
+          "path": "scripts/postgres-demo.ps1",
+          "line": 13,
+          "end_line": 24
+        }
+      ]
+    },
+    {
+      "id": "graph",
+      "type": "backend",
+      "label": "LangGraph worker",
+      "sublabel": "Investigate and pause for review",
+      "pos": [
+        660,
+        244
+      ],
+      "size": [
+        182,
+        78
+      ],
+      "sources": [
+        {
+          "path": "backend/app/worker.py",
+          "line": 50,
+          "end_line": 148
+        },
+        {
+          "path": "backend/app/graph.py",
+          "line": 207,
+          "end_line": 286
+        },
+        {
+          "path": "backend/app/graph.py",
+          "line": 289,
+          "end_line": 355
+        }
+      ]
+    },
+    {
+      "id": "monitor",
+      "type": "external",
+      "label": "FastMCP tools",
+      "sublabel": "Synthetic logs and metrics",
+      "pos": [
+        970,
+        244
+      ],
+      "size": [
+        182,
+        78
+      ],
+      "sources": [
+        {
+          "path": "backend/app/collection.py",
+          "line": 31,
+          "end_line": 128
+        },
+        {
+          "path": "mcp_servers/monitor.py",
+          "line": 17,
+          "end_line": 117
+        },
+        {
+          "path": "scripts/postgres-demo.ps1",
+          "line": 13,
+          "end_line": 20
+        }
+      ]
+    },
+    {
+      "id": "package",
+      "type": "external",
+      "label": "Review package",
+      "sublabel": "JSON or ZIP with PDF",
+      "pos": [
+        350,
+        46
+      ],
+      "size": [
+        182,
+        78
+      ],
+      "sources": [
+        {
+          "path": "backend/app/main.py",
+          "line": 310,
+          "end_line": 346
+        },
+        {
+          "path": "backend/app/package.py",
+          "line": 104,
+          "end_line": 192
+        },
+        {
+          "path": "backend/app/graph.py",
+          "line": 251,
+          "end_line": 286
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "type": "security",
+      "label": "Sandbox policy",
+      "sublabel": "Plan hash and OPA decision",
+      "pos": [
+        660,
+        46
+      ],
+      "size": [
+        182,
+        78
+      ],
+      "sources": [
+        {
+          "path": "backend/app/sandbox/runtime.py",
+          "line": 11,
+          "end_line": 53
+        },
+        {
+          "path": "backend/app/graph.py",
+          "line": 139,
+          "end_line": 184
+        },
+        {
+          "path": "scripts/postgres-demo.ps1",
+          "line": 14,
+          "end_line": 16
+        }
+      ]
+    },
+    {
+      "id": "runner",
+      "type": "backend",
+      "label": "Docker fixture",
+      "sublabel": "Isolated SQLite write test",
+      "pos": [
+        970,
+        46
+      ],
+      "size": [
+        182,
+        78
+      ],
+      "sources": [
+        {
+          "path": "backend/app/sandbox/runtime.py",
+          "line": 62,
+          "end_line": 161
+        },
+        {
+          "path": "sandbox_templates/database_storage_failure/test_storage.py",
+          "line": 11,
+          "end_line": 81
+        },
+        {
+          "path": "backend/app/graph.py",
+          "line": 172,
+          "end_line": 230
+        }
+      ]
+    },
+    {
+      "id": "postgres",
+      "type": "database",
+      "label": "PostgreSQL",
+      "sublabel": "Incidents, checkpoints, vectors",
+      "pos": [
+        495,
+        442
+      ],
+      "size": [
+        182,
+        78
+      ],
+      "sources": [
+        {
+          "path": "backend/app/database.py",
+          "line": 36,
+          "end_line": 131
+        },
+        {
+          "path": "backend/app/worker.py",
+          "line": 20,
+          "end_line": 48
+        },
+        {
+          "path": "backend/migrations/versions/002_retrieval.py",
+          "line": 9,
+          "end_line": 25
+        }
+      ]
+    },
+    {
+      "id": "retrieval",
+      "type": "backend",
+      "label": "Hybrid retrieval",
+      "sublabel": "Rank fusion and relevance",
+      "pos": [
+        805,
+        442
+      ],
+      "size": [
+        182,
+        78
+      ],
+      "sources": [
+        {
+          "path": "backend/app/graph.py",
+          "line": 92,
+          "end_line": 107
+        },
+        {
+          "path": "backend/app/rag.py",
+          "line": 130,
+          "end_line": 301
+        },
+        {
+          "path": "backend/app/retrievers.py",
+          "line": 14,
+          "end_line": 189
+        }
+      ]
+    },
+    {
+      "id": "models",
+      "type": "backend",
+      "label": "Local inference",
+      "sublabel": "BGE-M3 and ONNX reranking",
+      "pos": [
+        1115,
+        442
+      ],
+      "size": [
+        182,
+        78
+      ],
+      "sources": [
+        {
+          "path": "backend/app/inference.py",
+          "line": 39,
+          "end_line": 123
+        },
+        {
+          "path": "scripts/postgres-demo.ps1",
+          "line": 20,
+          "end_line": 28
+        },
+        {
+          "path": "backend/app/rag.py",
+          "line": 153,
+          "end_line": 195
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "console-gateway",
+      "from": "console",
+      "to": "gateway",
+      "label": "Alert or review",
+      "variant": "emphasis"
+    },
+    {
+      "id": "gateway-graph",
+      "from": "gateway",
+      "to": "graph",
+      "label": "Start or resume",
+      "variant": "emphasis"
+    },
+    {
+      "id": "graph-monitor",
+      "from": "graph",
+      "to": "monitor",
+      "label": "Read evidence",
+      "variant": "default"
+    },
+    {
+      "id": "gateway-package",
+      "from": "gateway",
+      "to": "package",
+      "label": "Approved only",
+      "variant": "security"
+    },
+    {
+      "id": "graph-gate",
+      "from": "graph",
+      "to": "gate",
+      "label": "Supported cause",
+      "variant": "security"
+    },
+    {
+      "id": "gate-runner",
+      "from": "gate",
+      "to": "runner",
+      "label": "If allowed",
+      "variant": "security"
+    },
+    {
+      "id": "gateway-postgres",
+      "from": "gateway",
+      "to": "postgres",
+      "label": "Save incidents",
+      "variant": "default"
+    },
+    {
+      "id": "graph-postgres",
+      "from": "graph",
+      "to": "postgres",
+      "label": "Checkpoint",
+      "variant": "dashed"
+    },
+    {
+      "id": "graph-retrieval",
+      "from": "graph",
+      "to": "retrieval",
+      "label": "Find precedents",
+      "variant": "default"
+    },
+    {
+      "id": "retrieval-postgres",
+      "from": "retrieval",
+      "to": "postgres",
+      "label": "Scoped search",
+      "variant": "default"
+    },
+    {
+      "id": "retrieval-models",
+      "from": "retrieval",
+      "to": "models",
+      "label": "Embed and rank",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Investigation",
+      "items": [
+        "The demo uses synthetic telemetry.",
+        "Three inconclusive rounds trigger escalation.",
+        "Rules guide the local investigation."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Knowledge",
+      "items": [
+        "GIN ranks text and HNSW finds similar vectors.",
+        "Reader permissions apply before ranking.",
+        "History provides context for current evidence."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Approval",
+      "items": [
+        "An edit starts a fresh sandbox test.",
+        "Approval binds the tested version and hash.",
+        "The workflow ends at export."
+      ]
+    }
+  ]
+}

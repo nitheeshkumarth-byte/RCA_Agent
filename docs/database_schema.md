@@ -1,0 +1,12 @@
+# Database and migrations
+
+Use PostgreSQL 17 with pgvector. The evaluated image was pgvector/pgvector:pg17 with extension version 1.0.0. Export DATABASE_URL using the postgresql+psycopg driver and run `uv run --frozen alembic upgrade head` before starting the API. Use a backed-up staging database first. Revision 002 builds indexes transactionally and can block concurrent writes. Schedule an appropriate maintenance window. No migration drops application data.
+
+* 001 creates the original application schema, including tenant UUID strings, incident snapshots, immutable event records, review versions, validation reports and 1024-dimensional knowledge embeddings. Existing PostgreSQL rows are retained. The original baseline derives its schema from SQLAlchemy metadata.
+* 002 indexes the English search expression with GIN and vectors with HNSW using vector_cosine_ops. Tenant, reference and source expression indexes support permission checks and exact source lookup. Downgrading 002 removes these indexes only.
+* 003 adds PostgreSQL expression statistics for the embedding model selector. Run ANALYZE after substantial imports. A missing model tag is interpreted as bge-m3 for original rows. Verify legacy model provenance before relying on their scores.
+* The LangGraph SDK owns the checkpoint tables. The API serializes setup under a PostgreSQL session lock outside worker transactions. Worker and API must point to the same database. Checkpoints, object buckets and logs require restricted direct access.
+
+Documents contain sanitized text, source, author, class, version, SHA-256, approval, readers and production verification status. Chunk records include offset, stable reference and parent key. Each vector references a chunk by tenant and reference. Ingested history also records evidence references and validation status. The original document rows did not store full text. Existing legacy chunks remain searchable as approved tenant-wide content. Reingest the original document with explicit permissions to recover unavailable metadata. Restrict or retire the legacy rows before using private documents. The indexes do not provide row-level authorization for independent SQL clients.
+
+Use a separate development database for evaluations. The test tenant generator appends fixture data. The capacity probe rolls back its generated rows. No SQLite data is automatically copied into PostgreSQL.

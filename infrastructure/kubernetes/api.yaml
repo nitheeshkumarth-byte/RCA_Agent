@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rca-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: rca-api}
+  template:
+    metadata:
+      labels: {app: rca-api}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: api
+          image: rca-platform:1
+          envFrom:
+            - secretRef: {name: rca-api-settings}
+          env:
+            - {name: MODE, value: enterprise}
+          ports:
+            - {containerPort: 8000}
+          readinessProbe:
+            httpGet: {path: /api/health, port: 8000}
+          resources:
+            requests: {cpu: 200m, memory: 512Mi}
+            limits: {cpu: "2", memory: 1Gi}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+            seccompProfile: {type: RuntimeDefault}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: rca-api}
+spec:
+  selector: {app: rca-api}
+  ports: [{port: 80, targetPort: 8000}]

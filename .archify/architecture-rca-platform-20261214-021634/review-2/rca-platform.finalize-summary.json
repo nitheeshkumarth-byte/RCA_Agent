@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\RCA\\.archify\\architecture-rca-platform-20261214-021634\\candidate.json",
+    "sha256": "4cb501711bb83008bb43e81b495228f6d6055d5db2363850f083a0509474b7d1",
+    "bytes": 9037
+  },
+  "artifact": {
+    "path": "D:\\RCA\\.archify\\architecture-rca-platform-20261214-021634\\rca-platform.html",
+    "sha256": "81b05086f9aa62134d9ee14eb07984f8f1223121285b0901a4bee2389af2a013",
+    "bytes": 767492
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\RCA\\.archify\\architecture-rca-platform-20261214-021634\\review-2\\rca-platform.finalize.json",
+    "summaryReceipt": "D:\\RCA\\.archify\\architecture-rca-platform-20261214-021634\\review-2\\rca-platform.finalize-summary.json",
+    "browserCheckReceipt": "D:\\RCA\\.archify\\architecture-rca-platform-20261214-021634\\review-2\\rca-platform.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.0.1",
+    "availableVersion": "3.3.5",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.5",
+    "severity": "normal",
+    "checkedAt": "2026-12-13T20:47:58.904Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.0.1 → 3.3.5. A previous check at 2026-12-13T20:47:58.904Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.5. The installed Skill has not changed; ask to snooze or ignore this reminder.",
+    "eventKey": "archify@sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 6170
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "d4fdb328-c3f8-4e91-8ff2-8ae12fcf77fa",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "D:\\RCA\\.archify\\architecture-rca-platform-20261214-021634\\candidate.json",
+  "output": "D:\\RCA\\.archify\\architecture-rca-platform-20261214-021634\\rca-platform.html",
+  "specification": {
+    "sha256": "4cb501711bb83008bb43e81b495228f6d6055d5db2363850f083a0509474b7d1",
+    "bytes": 9037
+  },
+  "artifact": {
+    "sha256": "81b05086f9aa62134d9ee14eb07984f8f1223121285b0901a4bee2389af2a013",
+    "bytes": 767492
+  }
+}
