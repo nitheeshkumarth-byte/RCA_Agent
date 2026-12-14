@@ -1,0 +1,1649 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tracewell RCA · Project guide</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#192d41;font:16px/1.55 system-ui,sans-serif}header{background:#102840;color:white;padding:30px max(5vw,calc(50vw - 610px))}main{width:min(90%,1220px);margin:24px auto}h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(26px,4vw,40px);letter-spacing:-1px}h2{font-size:22px}h3,small{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#426078}header small{color:#77e6cf}header p{max-width:80ch;color:#d1e3f3}a{color:#006c62}header a{color:#92f3de}section,article,aside,details{background:white;border:1px solid #dae2ea;border-radius:12px;padding:20px}section{margin-bottom:18px}button,input,select{font:inherit;border:1px solid #c9d6e0;border-radius:7px;background:white;color:inherit;padding:8px;max-width:100%}button,summary{cursor:pointer}button:hover,button.active{background:#def4ee;color:#005f53}button.active{border-color:#137b71}button{overflow-wrap:anywhere;text-align:left}.steps,.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.steps button{flex:auto;font-size:14px;font-weight:600;background:#eff6fa}.steps button:hover{background:#d9eee9}#trace{margin:14px 0 0;font-size:15px}input{flex:1;min-width:180px}.grid{display:grid;grid-template-columns:36% 1fr;gap:16px;margin:12px 0 18px}aside{padding:12px}#list{max-height:580px;overflow:auto;margin-top:8px}#list button{width:100%;margin:2px 0;display:block;font-size:14px}#list span{display:block;color:#526979;font-size:12px}article{overflow-wrap:anywhere}article h3{margin:18px 0 5px}article button{font:14px/1.5 ui-monospace,monospace;margin:3px;padding:5px 8px}article p{font-size:18px}summary{font-weight:650}details p{margin-top:12px}code{overflow-wrap:anywhere}a:focus-visible,button:focus-visible{outline:3px solid #d48719} @media(max-width:760px){.grid{grid-template-columns:1fr}#list{max-height:190px}article{padding:14px}section{padding:14px}}
+</style>
+<header><small>Tracewell &nbsp; / &nbsp; Developer reference</small><h1>How the RCA project fits together</h1>
+<p>Follow one incident from alert to approved report, then explore all 115 files tracked before this guide was added. The catalog includes 23 diagram files.</p>
+<a href="../.archify/architecture-rca-platform-20261214-022613/rca-platform.html">Open the PostgreSQL architecture diagram ↗</a></header>
+<main><section><h2>Follow a storage incident</h2><div class="steps" id="steps"></div>
+<p id="trace">The console posts an alert to <code>/api/incidents</code>. FastAPI saves it and dispatches work locally or through Celery and RabbitMQ. LangGraph collects readings, correlates them and retrieves historical context before deciding whether the evidence is sufficient. After three inconclusive rounds it escalates.</p>
+<p>For a supported storage diagnosis, policy gates the Docker test. The graph pauses for human review. Approval must match the tested version and hash. Finalization records the approved knowledge. The API creates the ZIP on download. Sandbox success does not establish production recovery.</p>
+<details><summary>How the knowledge search works</summary><p>Ingestion splits a document into chunks. With embeddings enabled, the inference code turns each chunk into a vector. PostgreSQL stores metadata, text and pgvector embeddings. Search checks tenant, approval and reader access. GIN finds matching text and ts_rank_cd scores it. HNSW supports cosine search. Reciprocal rank fusion combines positions in both result lists. An optional cross-encoder scores query and chunk together. A separate LangGraph loop evaluates relevance and can rewrite the query. Historical citations are background for diagnosis.</p><div id="searchFlow" class="steps"></div></details></section>
+<div class="controls"><input type="search" id="q" placeholder="Search a path or purpose, e.g. checkpoint" aria-label="Search files"><select id="filter" aria-label="Area"><option value="">All areas</option></select><button id="clear">Reset</button></div>
+<div class="grid"><aside><small id="count" aria-live="polite"></small><div id="list"></div></aside><article id="info" aria-live="polite"></article></div>
+<details open><summary>What about the other files on disk?</summary>
+<p><b>Local data.</b> <code>rca.db</code> stores lightweight demo data and <code>graph.db</code> is the default SQLite checkpoint file. Playwright uses <code>browser-*.db</code> and <code>browser-state-*.db</code> for its own app and workflow state. Other local files include <code>browser.db</code>, <code>browser-state.db</code> and <code>early-test.db</code>. Their contents were not inspected. These files are separate from the PostgreSQL service.</p>
+<p><b>Installed tools and generated outputs.</b> <code>.tools/</code> holds local tooling, <code>.venv/</code> Python packages, <code>frontend/node_modules/</code> npm packages and <code>frontend/dist/</code> the built console. Update source and manifests, then rebuild. <code>.pytest_cache/</code>, <code>.ruff_cache/</code>, <code>__pycache__/</code> and browser test outputs support local runs.</p>
+<p><b>Local state.</b> <code>artifacts/</code> and <code>.cache/</code> can contain evidence, models, test outputs or protected demo credentials. Keep them private. <code>.git/</code> stores version history. The original Archify folder has a separate ignored evidence snapshot for checking source links.</p>
+<p><b>This guide.</b> <code>docs/project_guide.html</code> is a static snapshot. Python imports include conditional imports and show the line in the importing file. Related files are curated connections through HTTP, configuration, builds, tests or documentation. Source links resolve relative to this checkout.</p></details></main>
+<script>
+const files=[
+ {
+  "p": ".archify/architecture-rca-platform-20261214-021634/.gitignore",
+  "why": "Excludes the local evidence snapshot from the parent Git repository.",
+  "group": "Architecture diagrams",
+  "r": [
+   1,
+   7,
+   22
+  ],
+  "imports": []
+ },
+ {
+  "p": ".archify/architecture-rca-platform-20261214-021634/candidate.json",
+  "why": "Editable architecture specification with nodes, routes and source references used to generate the adjacent HTML.",
+  "group": "Architecture diagrams",
+  "r": [
+   7,
+   22
+  ],
+  "imports": []
+ },
+ {
+  "p": ".archify/architecture-rca-platform-20261214-021634/initial.json",
+  "why": "Earlier diagram draft kept for comparison with the first delivered version.",
+  "group": "Architecture diagrams",
+  "r": [
+   1,
+   7,
+   22
+  ],
+  "imports": []
+ },
+ {
+  "p": ".archify/architecture-rca-platform-20261214-021634/rca-platform.browser-check.json",
+  "why": "Browser test receipt for the rendered diagram.",
+  "group": "Architecture diagrams",
+  "r": [
+   1,
+   7,
+   22
+  ],
+  "imports": []
+ },
+ {
+  "p": ".archify/architecture-rca-platform-20261214-021634/rca-platform.delivery.json",
+  "why": "Delivery metadata tying the rendered HTML to its source.",
+  "group": "Architecture diagrams",
+  "r": [
+   1,
+   7,
+   22
+  ],
+  "imports": []
+ },
+ {
+  "p": ".archify/architecture-rca-platform-20261214-021634/rca-platform.finalize-summary.json",
+  "why": "Short verification summary for the diagram build.",
+  "group": "Architecture diagrams",
+  "r": [
+   1,
+   7,
+   22
+  ],
+  "imports": []
+ },
+ {
+  "p": ".archify/architecture-rca-platform-20261214-021634/rca-platform.finalize.json",
+  "why": "Detailed record of diagram validation and delivery checks.",
+  "group": "Architecture diagrams",
+  "r": [
+   1,
+   7,
+   22
+  ],
+  "imports": []
+ },
+ {
+  "p": ".archify/architecture-rca-platform-20261214-021634/rca-platform.html",
+  "why": "Original interactive diagram of the local PostgreSQL demo. Open this file to explore the service connections.",
+  "group": "Architecture diagrams",
+  "r": [
+   1,
+   22
+  ],
+  "imports": []
+ },
+ {
+  "p": ".archify/architecture-rca-platform-20261214-021634/review-2/rca-platform.browser-check.json",
+  "why": "Second review pass. Browser test receipt for the rendered diagram.",
+  "group": "Architecture diagrams",
+  "r": [
+   1,
+   7,
+   22
+  ],
+  "imports": []
+ },
+ {
+  "p": ".archify/architecture-rca-platform-20261214-021634/review-2/rca-platform.finalize-summary.json",
+  "why": "Second review pass. Short verification summary for the diagram build.",
+  "group": "Architecture diagrams",
+  "r": [
+   1,
+   7,
+   22
+  ],
+  "imports": []
+ },
+ {
+  "p": ".archify/architecture-rca-platform-20261214-021634/review-2/rca-platform.finalize.json",
+  "why": "Second review pass. Detailed record of diagram validation and delivery checks.",
+  "group": "Architecture diagrams",
+  "r": [
+   1,
+   7,
+   22
+  ],
+  "imports": []
+ },
+ {
+  "p": ".archify/architecture-rca-platform-20261214-021634/visual-check/rca-platform.visual-check.1440x900.dark.png",
+  "why": "Screenshot for checking diagram readability at the size and theme in the filename.",
+  "group": "Architecture diagrams",
+  "r": [
+   1,
+   7,
+   22
+  ],
+  "imports": []
+ },
+ {
+  "p": ".archify/architecture-rca-platform-20261214-021634/visual-check/rca-platform.visual-check.1440x900.light.png",
+  "why": "Screenshot for checking diagram readability at the size and theme in the filename.",
+  "group": "Architecture diagrams",
+  "r": [
+   1,
+   7,
+   22
+  ],
+  "imports": []
+ },
+ {
+  "p": ".archify/architecture-rca-platform-20261214-021634/visual-check/rca-platform.visual-check.2048x1320.dark.png",
+  "why": "Screenshot for checking diagram readability at the size and theme in the filename.",
+  "group": "Architecture diagrams",
+  "r": [
+   1,
+   7,
+   22
+  ],
+  "imports": []
+ },
+ {
+  "p": ".archify/architecture-rca-platform-20261214-021634/visual-check/rca-platform.visual-check.2048x1320.light.png",
+  "why": "Screenshot for checking diagram readability at the size and theme in the filename.",
+  "group": "Architecture diagrams",
+  "r": [
+   1,
+   7,
+   22
+  ],
+  "imports": []
+ },
+ {
+  "p": ".archify/architecture-rca-platform-20261214-021634/visual-check/rca-platform.visual-check.html",
+  "why": "Visual review page for the original diagram and its captures.",
+  "group": "Architecture diagrams",
+  "r": [
+   1,
+   7,
+   22
+  ],
+  "imports": []
+ },
+ {
+  "p": ".archify/architecture-rca-platform-20261214-021634/visual-check/rca-platform.visual-check.json",
+  "why": "Machine-readable capture metadata for the original visual review.",
+  "group": "Architecture diagrams",
+  "r": [
+   1,
+   7,
+   22
+  ],
+  "imports": []
+ },
+ {
+  "p": ".archify/architecture-rca-platform-20261214-022613/candidate.json",
+  "why": "Editable architecture specification with nodes, routes and source references used to generate the adjacent HTML.",
+  "group": "Architecture diagrams",
+  "r": [
+   22,
+   56
+  ],
+  "imports": []
+ },
+ {
+  "p": ".archify/architecture-rca-platform-20261214-022613/rca-platform.browser-check.json",
+  "why": "Browser test receipt for the rendered diagram.",
+  "group": "Architecture diagrams",
+  "r": [
+   17,
+   22,
+   56
+  ],
+  "imports": []
+ },
+ {
+  "p": ".archify/architecture-rca-platform-20261214-022613/rca-platform.delivery.json",
+  "why": "Delivery metadata tying the rendered HTML to its source.",
+  "group": "Architecture diagrams",
+  "r": [
+   17,
+   22,
+   56
+  ],
+  "imports": []
+ },
+ {
+  "p": ".archify/architecture-rca-platform-20261214-022613/rca-platform.finalize-summary.json",
+  "why": "Short verification summary for the diagram build.",
+  "group": "Architecture diagrams",
+  "r": [
+   17,
+   22,
+   56
+  ],
+  "imports": []
+ },
+ {
+  "p": ".archify/architecture-rca-platform-20261214-022613/rca-platform.finalize.json",
+  "why": "Detailed record of diagram validation and delivery checks.",
+  "group": "Architecture diagrams",
+  "r": [
+   17,
+   22,
+   56
+  ],
+  "imports": []
+ },
+ {
+  "p": ".archify/architecture-rca-platform-20261214-022613/rca-platform.html",
+  "why": "Updated interactive diagram of the local PostgreSQL demo. Open this file to explore the service connections.",
+  "group": "Architecture diagrams",
+  "r": [
+   17,
+   56
+  ],
+  "imports": []
+ },
+ {
+  "p": ".dockerignore",
+  "why": "Keeps local dependencies and sensitive files out of the Docker build context. Check this before adding a COPY instruction.",
+  "group": "Project setup",
+  "r": [
+   31,
+   26
+  ],
+  "imports": []
+ },
+ {
+  "p": ".env.example",
+  "why": "Template for database, monitoring, inference and sandbox settings. Supply real values through the environment. Copying the template alone does not start services.",
+  "group": "Project setup",
+  "r": [
+   34,
+   52,
+   96
+  ],
+  "imports": []
+ },
+ {
+  "p": ".github/workflows/ci.yml",
+  "why": "GitHub Actions runs build and test jobs, including pgvector migration, policy and recovery checks on an isolated runner.",
+  "group": "Project setup",
+  "r": [
+   27,
+   84,
+   106,
+   112,
+   113
+  ],
+  "imports": []
+ },
+ {
+  "p": ".gitignore",
+  "why": "Keeps virtual environments, secrets, SQLite files, caches and generated outputs out of Git. Docker has a separate exclusion list.",
+  "group": "Project setup",
+  "r": [
+   23
+  ],
+  "imports": []
+ },
+ {
+  "p": "Makefile",
+  "why": "Shortcuts for pytest, compiling the UI, building the sandbox image and running the lightweight SQLite demo.",
+  "group": "Project setup",
+  "r": [
+   78,
+   93,
+   40,
+   100
+  ],
+  "imports": []
+ },
+ {
+  "p": "PROGRESS.md",
+  "why": "Chronology of implementation and verification. Use the audit for requirement status and the gaps list for pending work.",
+  "group": "Project setup",
+  "r": [
+   61,
+   71
+  ],
+  "imports": []
+ },
+ {
+  "p": "README.md",
+  "why": "Project starting point. Read the setup options before choosing a demo or distributed deployment.",
+  "group": "Project setup",
+  "r": [
+   59,
+   56,
+   67
+  ],
+  "imports": []
+ },
+ {
+  "p": "alembic.ini",
+  "why": "Tells Alembic where the migration environment lives. The connection and schema are resolved in env.py.",
+  "group": "Database",
+  "r": [
+   47
+  ],
+  "imports": []
+ },
+ {
+  "p": "backend/Dockerfile",
+  "why": "Builds the React console in Node, then copies its dist output into a non-root Python image shared by the API and worker.",
+  "group": "Deployment",
+  "r": [
+   78,
+   92,
+   114,
+   40,
+   52
+  ],
+  "imports": []
+ },
+ {
+  "p": "backend/app/analysis.py",
+  "why": "Correlates normalized observations and weighs competing causes. Historical matches provide context and cannot prove the current failure.",
+  "group": "Investigation & API",
+  "r": [
+   37,
+   108
+  ],
+  "imports": [
+   [
+    39,
+    5
+   ],
+   [
+    36,
+    49
+   ]
+  ]
+ },
+ {
+  "p": "backend/app/collection.py",
+  "why": "Calls discovered read tools within the incident scope, validates readings and records normalized evidence for correlation.",
+  "group": "Monitoring",
+  "r": [
+   32,
+   90
+  ],
+  "imports": [
+   [
+    90,
+    12
+   ],
+   [
+    34,
+    14
+   ],
+   [
+    35,
+    15
+   ],
+   [
+    39,
+    16
+   ],
+   [
+    41,
+    97
+   ]
+  ]
+ },
+ {
+  "p": "backend/app/config.py",
+  "why": "Shared settings, ID and hash helpers, and validated Alert, Decision and Document inputs. Start here when a request shape changes.",
+  "group": "Investigation & API",
+  "r": [
+   24,
+   40
+  ],
+  "imports": []
+ },
+ {
+  "p": "backend/app/database.py",
+  "why": "Defines the SQLAlchemy engine, tables and incident representation. Provides tenant-scoped reads, event recording and evidence archiving. Checkpoint storage has its own saver.",
+  "group": "Database",
+  "r": [
+   46,
+   50,
+   57
+  ],
+  "imports": [
+   [
+    34,
+    19
+   ]
+  ]
+ },
+ {
+  "p": "backend/app/findings.py",
+  "why": "Evaluates additional diagnostic hypotheses such as memory pressure, dependency failures and bad configuration. Called from the reasoning path.",
+  "group": "Investigation & API",
+  "r": [
+   32,
+   110
+  ],
+  "imports": [
+   [
+    39,
+    5
+   ]
+  ]
+ },
+ {
+  "p": "backend/app/graph.py",
+  "why": "Orchestrates the incident. Routes evidence to reasoning, retries incomplete investigations up to three rounds, pauses for review and handles rejection, escalation or finalization.",
+  "group": "Investigation & API",
+  "r": [
+   46,
+   64,
+   111
+  ],
+  "imports": [
+   [
+    32,
+    7
+   ],
+   [
+    33,
+    8
+   ],
+   [
+    34,
+    9
+   ],
+   [
+    35,
+    10
+   ],
+   [
+    39,
+    11
+   ],
+   [
+    43,
+    12
+   ],
+   [
+    45,
+    13
+   ]
+  ]
+ },
+ {
+  "p": "backend/app/inference.py",
+  "why": "Builds and checks embedding vectors and runs cross-encoder reranking. The PostgreSQL demo selects Ollama BGE-M3 and can load a local ONNX model.",
+  "group": "Models & search",
+  "r": [
+   96,
+   44
+  ],
+  "imports": [
+   [
+    34,
+    11
+   ]
+  ]
+ },
+ {
+  "p": "backend/app/llm.py",
+  "why": "Requests structured model suggestions and validates response shapes. Rules can run without a generative provider. Model output cannot authorize sandbox execution.",
+  "group": "Models & search",
+  "r": [
+   37,
+   45
+  ],
+  "imports": [
+   [
+    34,
+    5
+   ]
+  ]
+ },
+ {
+  "p": "backend/app/main.py",
+  "why": "FastAPI entry point. Checks identity and permissions, accepts alerts, dispatches work, streams events and serves the built console. Rechecks approval before downloads.",
+  "group": "Investigation & API",
+  "r": [
+   82,
+   54,
+   107
+  ],
+  "imports": [
+   [
+    34,
+    11
+   ],
+   [
+    35,
+    12
+   ],
+   [
+    37,
+    13
+   ],
+   [
+    41,
+    14
+   ],
+   [
+    43,
+    22
+   ],
+   [
+    46,
+    23
+   ],
+   [
+    43,
+    167
+   ],
+   [
+    42,
+    332
+   ]
+  ]
+ },
+ {
+  "p": "backend/app/management.py",
+  "why": "Manages monitoring configuration, document listings and index rebuilds. Connects operator actions to the registry and retrieval code.",
+  "group": "Investigation & API",
+  "r": [
+   80,
+   40
+  ],
+  "imports": [
+   [
+    90,
+    9
+   ],
+   [
+    34,
+    11
+   ],
+   [
+    35,
+    12
+   ],
+   [
+    38,
+    13
+   ],
+   [
+    43,
+    14
+   ],
+   [
+    44,
+    15
+   ]
+  ]
+ },
+ {
+  "p": "backend/app/package.py",
+  "why": "Generates the PDF and assembles the approved ZIP with evidence and validation records. The API also supports JSON.",
+  "group": "Investigation & API",
+  "r": [
+   40,
+   106
+  ],
+  "imports": [
+   [
+    34,
+    14
+   ]
+  ]
+ },
+ {
+  "p": "backend/app/rag.py",
+  "why": "Ingests and chunks documents. Its retrieval graph chooses a strategy, assesses relevance and can rewrite the query. Returns cited history to the incident graph.",
+  "group": "Models & search",
+  "r": [
+   37,
+   95,
+   109
+  ],
+  "imports": [
+   [
+    34,
+    12
+   ],
+   [
+    35,
+    13
+   ],
+   [
+    38,
+    14
+   ],
+   [
+    39,
+    15
+   ],
+   [
+    44,
+    16
+   ]
+  ]
+ },
+ {
+  "p": "backend/app/retrievers.py",
+  "why": "Filters candidates by tenant, approval and reader. Combines cosine and PostgreSQL text rankings using reciprocal rank fusion. Native ts_rank_cd is distinct from optional BM25.",
+  "group": "Models & search",
+  "r": [
+   48,
+   49,
+   105
+  ],
+  "imports": [
+   [
+    34,
+    10
+   ],
+   [
+    35,
+    11
+   ],
+   [
+    38,
+    12
+   ]
+  ]
+ },
+ {
+  "p": "backend/app/sandbox/runtime.py",
+  "why": "Builds a bounded plan, checks policy and selects preview or Docker validation. Preview provides no actual execution proof. The Docker fixture receives a page limit.",
+  "group": "Sandbox",
+  "r": [
+   89,
+   93,
+   94
+  ],
+  "imports": [
+   [
+    34,
+    7
+   ],
+   [
+    94,
+    8
+   ]
+  ]
+ },
+ {
+  "p": "backend/app/worker.py",
+  "why": "Runs or resumes one incident revision. Uses local background execution or Celery with a broker. PostgreSQL advisory locks coordinate work and PostgresSaver stores graph progress.",
+  "group": "Investigation & API",
+  "r": [
+   40,
+   52,
+   113
+  ],
+  "imports": [
+   [
+    34,
+    9
+   ],
+   [
+    35,
+    10
+   ],
+   [
+    37,
+    11
+   ]
+  ]
+ },
+ {
+  "p": "backend/migrations/env.py",
+  "why": "Alembic bootstrap. Connects migration operations to the configured database and application schema.",
+  "group": "Database",
+  "r": [
+   30,
+   50
+  ],
+  "imports": [
+   [
+    35,
+    3
+   ]
+  ]
+ },
+ {
+  "p": "backend/migrations/versions/002_retrieval.py",
+  "why": "Revision 002 adds the search indexes, including GIN for text matches and HNSW for vector cosine distance. Neither index enforces document access.",
+  "group": "Database",
+  "r": [
+   50,
+   44,
+   105
+  ],
+  "imports": []
+ },
+ {
+  "p": "backend/migrations/versions/003_model_statistics.py",
+  "why": "Revision 003 adds planner statistics on the embedding model and analyzes the table so PostgreSQL can estimate filtered vector searches.",
+  "group": "Database",
+  "r": [
+   48,
+   105
+  ],
+  "imports": []
+ },
+ {
+  "p": "backend/migrations/versions/initial.py",
+  "why": "Revision 001 enables vector on PostgreSQL and creates the initial tables from application metadata. Upgrade tests start with this layout.",
+  "group": "Database",
+  "r": [
+   35,
+   48,
+   112
+  ],
+  "imports": [
+   [
+    35,
+    3
+   ]
+  ]
+ },
+ {
+  "p": "docker-compose.dev.yml",
+  "why": "Development Compose override. Exposes PostgreSQL, OPA and RabbitMQ on loopback ports for locally running clients.",
+  "group": "Deployment",
+  "r": [
+   52,
+   67
+  ],
+  "imports": []
+ },
+ {
+  "p": "docker-compose.yml",
+  "why": "Defines PostgreSQL with pgvector, RabbitMQ, Redis, OPA, API and worker services. The worker consumes Celery tasks through the broker.",
+  "group": "Deployment",
+  "r": [
+   31,
+   46,
+   89,
+   51,
+   87
+  ],
+  "imports": []
+ },
+ {
+  "p": "docs/agent_evaluation.md",
+  "why": "Explains how labeled incidents are scored and what the synthetic evaluation can establish.",
+  "group": "Documentation",
+  "r": [
+   103,
+   62
+  ],
+  "imports": []
+ },
+ {
+  "p": "docs/api_reference.md",
+  "why": "Maps HTTP operations to client actions. Compare with the FastAPI decorators for exact paths and permission checks.",
+  "group": "Documentation",
+  "r": [
+   40,
+   82
+  ],
+  "imports": []
+ },
+ {
+  "p": "docs/architecture-decisions/002-postgres-search.md",
+  "why": "Decision record for keeping PostgreSQL authoritative, separating native text ranking from BM25 and applying permissions before fusion.",
+  "group": "Documentation",
+  "r": [
+   44,
+   69
+  ],
+  "imports": []
+ },
+ {
+  "p": "docs/architecture.md",
+  "why": "System overview covering dispatch, collection, reasoning, persistence and failure handling. Read alongside the runnable graph.",
+  "group": "Documentation",
+  "r": [
+   37,
+   46,
+   22
+  ],
+  "imports": []
+ },
+ {
+  "p": "docs/database_schema.md",
+  "why": "Explains table ownership, schema upgrades and the distinction between application data and graph checkpoints.",
+  "group": "Documentation",
+  "r": [
+   35,
+   47,
+   46
+  ],
+  "imports": []
+ },
+ {
+  "p": "docs/deployment.md",
+  "why": "Compares deployment profiles and their service requirements. Pick a profile before using setup scripts.",
+  "group": "Documentation",
+  "r": [
+   52,
+   96,
+   60
+  ],
+  "imports": []
+ },
+ {
+  "p": "docs/development_guide.md",
+  "why": "Windows and Linux or WSL setup and test commands. Explains how the PostgreSQL demo differs from the lightweight startup paths.",
+  "group": "Documentation",
+  "r": [
+   96,
+   97,
+   98
+  ],
+  "imports": []
+ },
+ {
+  "p": "docs/enterprise_deployment.md",
+  "why": "Lists hardening and infrastructure prerequisites beyond the sample Kubernetes API manifest.",
+  "group": "Documentation",
+  "r": [
+   88,
+   75
+  ],
+  "imports": []
+ },
+ {
+  "p": "docs/implementation_audit.md",
+  "why": "Maps requirements to existing implementation, verification and outstanding issues. Consult it before treating a feature as complete.",
+  "group": "Documentation",
+  "r": [
+   28,
+   71
+  ],
+  "imports": []
+ },
+ {
+  "p": "docs/incident_results.json",
+  "why": "Saved incident evaluation output with per-case results and summary metrics. Produced by the evaluation script, never read as live telemetry.",
+  "group": "Documentation",
+  "r": [
+   103,
+   53
+  ],
+  "imports": []
+ },
+ {
+  "p": "docs/index_plans.json",
+  "why": "Saved PostgreSQL execution plans from the scaled index probe. Inspect these to see which indexes the planner actually selected.",
+  "group": "Documentation",
+  "r": [
+   105,
+   70
+  ],
+  "imports": []
+ },
+ {
+  "p": "docs/langgraph_workflow.md",
+  "why": "Explains transitions, retry limits, human interrupts and restart behavior. Use it to follow a paused incident.",
+  "group": "Documentation",
+  "r": [
+   37,
+   46,
+   113
+  ],
+  "imports": []
+ },
+ {
+  "p": "docs/live_monitoring_setup.md",
+  "why": "Setup guidance for authorized monitoring sources and credentials. Separate from the synthetic demo defaults.",
+  "group": "Documentation",
+  "r": [
+   90,
+   91,
+   41
+  ],
+  "imports": []
+ },
+ {
+  "p": "docs/mcp_integration.md",
+  "why": "Describes the read-only Model Context Protocol tools, input boundaries and adapter contracts.",
+  "group": "Documentation",
+  "r": [
+   33,
+   90,
+   108
+  ],
+  "imports": []
+ },
+ {
+  "p": "docs/operations.md",
+  "why": "Operator reference for starting services, API access, monitoring, model settings and known release limitations.",
+  "group": "Documentation",
+  "r": [
+   52,
+   54,
+   65
+  ],
+  "imports": []
+ },
+ {
+  "p": "docs/performance_results.md",
+  "why": "Summarizes recorded timings and workload scope. These are past measurements, not current service metrics.",
+  "group": "Documentation",
+  "r": [
+   62,
+   72
+  ],
+  "imports": []
+ },
+ {
+  "p": "docs/rag_architecture.md",
+  "why": "Explains document indexing, retrieval strategy selection, permissions, fusion and reranking.",
+  "group": "Documentation",
+  "r": [
+   43,
+   44,
+   38
+  ],
+  "imports": []
+ },
+ {
+  "p": "docs/rag_evaluation.md",
+  "why": "Describes retrieval experiments, query sets, measured scores and the separate query-plan experiment.",
+  "group": "Documentation",
+  "r": [
+   104,
+   72,
+   63
+  ],
+  "imports": []
+ },
+ {
+  "p": "docs/remaining_gaps.md",
+  "why": "Outstanding work and verification limits. Review before making deployment or reliability claims.",
+  "group": "Documentation",
+  "r": [
+   61,
+   60,
+   75
+  ],
+  "imports": []
+ },
+ {
+  "p": "docs/retrieval_results.json",
+  "why": "Machine-readable retrieval benchmark results. Compare strategies and latency using the associated evaluation notes.",
+  "group": "Documentation",
+  "r": [
+   104,
+   70
+  ],
+  "imports": []
+ },
+ {
+  "p": "docs/sandbox_security.md",
+  "why": "Explains Docker restrictions, what the fixture can validate and the limits of container isolation.",
+  "group": "Documentation",
+  "r": [
+   45,
+   94
+  ],
+  "imports": []
+ },
+ {
+  "p": "docs/security.md",
+  "why": "Describes application trust boundaries, roles and evidence handling. Compare policy intent with the actual permission checks.",
+  "group": "Documentation",
+  "r": [
+   40,
+   44,
+   89
+  ],
+  "imports": []
+ },
+ {
+  "p": "docs/security_assessment.md",
+  "why": "Records security checks and remaining risks. Read alongside the identity, monitoring and document tests.",
+  "group": "Documentation",
+  "r": [
+   107,
+   108,
+   109
+  ],
+  "imports": []
+ },
+ {
+  "p": "frontend/index.html",
+  "why": "Browser entry document. Provides the root element and loads the React application through Vite.",
+  "group": "Web console",
+  "r": [
+   82,
+   86
+  ],
+  "imports": []
+ },
+ {
+  "p": "frontend/package-lock.json",
+  "why": "Pins the npm dependency tree used by npm ci. Regenerate through npm when dependencies change.",
+  "group": "Web console",
+  "r": [
+   78,
+   31
+  ],
+  "imports": []
+ },
+ {
+  "p": "frontend/package.json",
+  "why": "Defines UI libraries and the dev, build and test commands. Build checks TypeScript before Vite bundles the app.",
+  "group": "Web console",
+  "r": [
+   77,
+   85,
+   86,
+   79
+  ],
+  "imports": []
+ },
+ {
+  "p": "frontend/playwright.config.ts",
+  "why": "Starts a separate FastAPI test server on port 8349 with per-run SQLite and checkpoint files for browser tests.",
+  "group": "Web console",
+  "r": [
+   84,
+   40
+  ],
+  "imports": []
+ },
+ {
+  "p": "frontend/src/Operations.tsx",
+  "why": "Provides the operations controls and workflow diagram used by the main console. Loads management data through API requests.",
+  "group": "Web console",
+  "r": [
+   82,
+   41,
+   81
+  ],
+  "imports": []
+ },
+ {
+  "p": "frontend/src/components/ui/button.tsx",
+  "why": "Reusable button with shared variants and styling so actions stay consistent across the console.",
+  "group": "Web console",
+  "r": [
+   82,
+   80,
+   83
+  ],
+  "imports": []
+ },
+ {
+  "p": "frontend/src/main.tsx",
+  "why": "Mounts the React console, presents incident evidence and review controls, calls the API and listens for updates.",
+  "group": "Web console",
+  "r": [
+   76,
+   40,
+   80,
+   81,
+   83
+  ],
+  "imports": []
+ },
+ {
+  "p": "frontend/src/style.css",
+  "why": "Tailwind entry and custom styles for layout, colors and component states. Changes apply through the frontend build.",
+  "group": "Web console",
+  "r": [
+   82,
+   86
+  ],
+  "imports": []
+ },
+ {
+  "p": "frontend/tests/console.spec.ts",
+  "why": "Playwright exercises investigation and review plus operations and document access through the browser.",
+  "group": "Web console",
+  "r": [
+   79,
+   82,
+   80
+  ],
+  "imports": []
+ },
+ {
+  "p": "frontend/tsconfig.json",
+  "why": "TypeScript compiler settings used by the build to catch invalid component props and data shapes.",
+  "group": "Web console",
+  "r": [
+   78,
+   82
+  ],
+  "imports": []
+ },
+ {
+  "p": "frontend/vite.config.ts",
+  "why": "Enables Tailwind in Vite and proxies development API traffic to port 8000. The PostgreSQL demo serves a built UI on 8010.",
+  "group": "Web console",
+  "r": [
+   78,
+   40,
+   96
+  ],
+  "imports": []
+ },
+ {
+  "p": "infrastructure/docker/local.yml",
+  "why": "Compose override for the Windows PostgreSQL demo. Publishes the database and policy service separately from the regular development ports.",
+  "group": "Deployment",
+  "r": [
+   52,
+   96
+  ],
+  "imports": []
+ },
+ {
+  "p": "infrastructure/kubernetes/api.yaml",
+  "why": "Sample Kubernetes Deployment and Service for the API image. Other dependencies and worker infrastructure must be provided separately.",
+  "group": "Deployment",
+  "r": [
+   31,
+   60
+  ],
+  "imports": []
+ },
+ {
+  "p": "infrastructure/opa/rca.rego",
+  "why": "Open Policy Agent rule. Denies by default and allows only the specified synthetic H1 SQLite patch with 4–256 pages and matching text.",
+  "group": "Sandbox",
+  "r": [
+   45,
+   52
+  ],
+  "imports": []
+ },
+ {
+  "p": "mcp_servers/monitor.py",
+  "why": "Registers FastMCP tools for evidence collection. Chooses synthetic data or configured routes and can delegate to native reads.",
+  "group": "Monitoring",
+  "r": [
+   33,
+   91,
+   41
+  ],
+  "imports": [
+   [
+    34,
+    7
+   ],
+   [
+    41,
+    40
+   ],
+   [
+    91,
+    47
+   ]
+  ]
+ },
+ {
+  "p": "mcp_servers/native.py",
+  "why": "Implements provider-specific read requests. Invoked when a monitor route selects a native adapter.",
+  "group": "Monitoring",
+  "r": [
+   90,
+   108
+  ],
+  "imports": [
+   [
+    34,
+    8
+   ]
+  ]
+ },
+ {
+  "p": "pyproject.toml",
+  "why": "Python dependency manifest, optional inference packages and tool settings. This project uses uv instead of a requirements.txt file.",
+  "group": "Project setup",
+  "r": [
+   114,
+   96,
+   100
+  ],
+  "imports": []
+ },
+ {
+  "p": "sandbox_templates/database_storage_failure/Dockerfile",
+  "why": "Builds the separate database-storage test image. The runtime starts this fixture rather than running an uploaded script on the host.",
+  "group": "Sandbox",
+  "r": [
+   94,
+   45,
+   27
+  ],
+  "imports": []
+ },
+ {
+  "p": "sandbox_templates/database_storage_failure/test_storage.py",
+  "why": "Reproduces a bounded SQLite storage failure, applies a page-limit change and reports write and integrity checks. Runs inside the fixture.",
+  "group": "Sandbox",
+  "r": [
+   93,
+   45
+  ],
+  "imports": []
+ },
+ {
+  "p": "scripts/ingest_knowledge.py",
+  "why": "Extracts text from a local PDF, DOCX, JSON, Markdown or text file and posts a versioned document to /api/knowledge. Set RCA_URL for a different port.",
+  "group": "Scripts",
+  "r": [
+   40,
+   43
+  ],
+  "imports": []
+ },
+ {
+  "p": "scripts/postgres-demo.ps1",
+  "why": "Windows PostgreSQL demo. Starts PostgreSQL and OPA, migrates the schema, builds the fixture and serves the UI on 8010 with synthetic monitoring and no broker.",
+  "group": "Scripts",
+  "r": [
+   87,
+   30,
+   93,
+   40,
+   38
+  ],
+  "imports": []
+ },
+ {
+  "p": "scripts/setup.ps1",
+  "why": "Windows lightweight setup. Installs dependencies, builds the console and fixture and starts port 8000. Defaults to SQLite unless DATABASE_URL selects PostgreSQL.",
+  "group": "Scripts",
+  "r": [
+   92,
+   78,
+   93,
+   40
+  ],
+  "imports": []
+ },
+ {
+  "p": "scripts/setup.sh",
+  "why": "Linux or WSL shell equivalent. Builds the same UI and sandbox image and migrates a configured PostgreSQL database before starting the API.",
+  "group": "Scripts",
+  "r": [
+   97,
+   30,
+   40
+  ],
+  "imports": []
+ },
+ {
+  "p": "scripts/simulate_incident.py",
+  "why": "Posts a synthetic incident to the local API on port 8000. Its hardcoded port differs from the Windows PostgreSQL demo.",
+  "group": "Scripts",
+  "r": [
+   40,
+   97,
+   98
+  ],
+  "imports": []
+ },
+ {
+  "p": "tests/conftest.py",
+  "why": "Pytest configuration isolates data in temporary SQLite files and defaults to rule-based inference and sandbox preview. TEST_RUNTIME can select Docker.",
+  "group": "Tests & evaluation",
+  "r": [
+   111,
+   110
+  ],
+  "imports": []
+ },
+ {
+  "p": "tests/data/incidents.json",
+  "why": "Labeled incident scenarios for evaluating expected routes and evidence. The evaluation harness reads these labels.",
+  "group": "Tests & evaluation",
+  "r": [
+   103,
+   53
+  ],
+  "imports": []
+ },
+ {
+  "p": "tests/data/retrieval.json",
+  "why": "Labeled knowledge corpus and queries for comparing search strategies. Separate from the application knowledge base.",
+  "group": "Tests & evaluation",
+  "r": [
+   104,
+   70
+  ],
+  "imports": []
+ },
+ {
+  "p": "tests/evaluate_incidents.py",
+  "why": "Runs incident cases through the API and records routing, citation and throughput measurements.",
+  "group": "Tests & evaluation",
+  "r": [
+   101,
+   62
+  ],
+  "imports": [
+   [
+    34,
+    29
+   ],
+   [
+    40,
+    30
+   ]
+  ]
+ },
+ {
+  "p": "tests/evaluate_retrieval.py",
+  "why": "Exercises retrieval strategies against labeled data and saves quality and latency results.",
+  "group": "Tests & evaluation",
+  "r": [
+   102,
+   72
+  ],
+  "imports": [
+   [
+    34,
+    12
+   ],
+   [
+    35,
+    13
+   ],
+   [
+    38,
+    14
+   ],
+   [
+    43,
+    15
+   ],
+   [
+    44,
+    16
+   ]
+  ]
+ },
+ {
+  "p": "tests/index_plans.py",
+  "why": "Populates a scaled test workload and examines SQL query plans for HNSW and GIN use. Separate from ranking accuracy tests.",
+  "group": "Tests & evaluation",
+  "r": [
+   63,
+   48,
+   49
+  ],
+  "imports": [
+   [
+    34,
+    9
+   ],
+   [
+    35,
+    10
+   ],
+   [
+    44,
+    11
+   ]
+  ]
+ },
+ {
+  "p": "tests/postgres_smoke.py",
+  "why": "PostgreSQL integration smoke test for the application lifecycle. CI supplies database, Docker fixture and OPA.",
+  "group": "Tests & evaluation",
+  "r": [
+   25,
+   42,
+   45
+  ],
+  "imports": [
+   [
+    34,
+    5
+   ],
+   [
+    40,
+    6
+   ],
+   [
+    35,
+    44
+   ]
+  ]
+ },
+ {
+  "p": "tests/test_identity.py",
+  "why": "Checks signed identity and tenant isolation against the API.",
+  "group": "Tests & evaluation",
+  "r": [
+   40,
+   74
+  ],
+  "imports": [
+   [
+    34,
+    9
+   ]
+  ]
+ },
+ {
+  "p": "tests/test_monitoring.py",
+  "why": "Checks monitoring contracts, native reads and why mirrored or historical evidence alone cannot establish cause.",
+  "group": "Tests & evaluation",
+  "r": [
+   90,
+   32
+  ],
+  "imports": [
+   [
+    32,
+    7
+   ],
+   [
+    34,
+    8
+   ],
+   [
+    91,
+    9
+   ]
+  ]
+ },
+ {
+  "p": "tests/test_retrieval.py",
+  "why": "Tests rank fusion, document restrictions, rewrite behavior, model failure and scope controls.",
+  "group": "Tests & evaluation",
+  "r": [
+   43,
+   44
+  ],
+  "imports": [
+   [
+    34,
+    5
+   ],
+   [
+    39,
+    6
+   ],
+   [
+    40,
+    7
+   ],
+   [
+    43,
+    8
+   ],
+   [
+    44,
+    9
+   ]
+  ]
+ },
+ {
+  "p": "tests/test_scenarios.py",
+  "why": "Exercises dynamic evidence plans and concurrent synthetic investigations.",
+  "group": "Tests & evaluation",
+  "r": [
+   33,
+   37
+  ],
+  "imports": [
+   [
+    33,
+    6
+   ],
+   [
+    34,
+    7
+   ],
+   [
+    40,
+    8
+   ]
+  ]
+ },
+ {
+  "p": "tests/test_workflow.py",
+  "why": "Exercises review, escalation and access boundaries through the application and sandbox interfaces.",
+  "group": "Tests & evaluation",
+  "r": [
+   37,
+   45
+  ],
+  "imports": [
+   [
+    34,
+    6
+   ],
+   [
+    40,
+    7
+   ],
+   [
+    45,
+    8
+   ]
+  ]
+ },
+ {
+  "p": "tests/upgrade_legacy.py",
+  "why": "Tests migration continuity using older knowledge data so retrieval changes preserve existing records.",
+  "group": "Tests & evaluation",
+  "r": [
+   50,
+   48,
+   49
+  ],
+  "imports": [
+   [
+    34,
+    8
+   ],
+   [
+    35,
+    9
+   ],
+   [
+    43,
+    10
+   ]
+  ]
+ },
+ {
+  "p": "tests/worker_recovery.py",
+  "why": "Simulates interruption after collection and tests resumption through the PostgreSQL-backed worker path.",
+  "group": "Tests & evaluation",
+  "r": [
+   46,
+   64
+  ],
+  "imports": [
+   [
+    34,
+    10
+   ],
+   [
+    35,
+    11
+   ],
+   [
+    40,
+    12
+   ],
+   [
+    46,
+    13
+   ]
+  ]
+ },
+ {
+  "p": "uv.lock",
+  "why": "Resolved Python package versions. uv sync --frozen uses this lock alongside pyproject.toml for reproducible installations.",
+  "group": "Project setup",
+  "r": [
+   92,
+   31
+  ],
+  "imports": []
+ }
+];
+const el=id=>document.getElementById(id),nameOf=i=>files[i].p.split('/').pop()
+let current=40
+function button(i,label){const b=document.createElement('button');b.textContent=label||nameOf(i);b.title=files[i].p;b.onclick=()=>{if(b.parentElement!==el('list'))el('q').value=el('filter').value='';if(location.hash==='#'+files[i].p)render();else location.hash=files[i].p};return b}
+for(const [id,items] of [['steps',[[82,'1  Console'],[40,'2  API'],[46,'3  Worker'],[37,'4  Workflow'],[33,'5  Evidence'],[43,'6  History'],[32,'7  Diagnosis'],[45,'8  Sandbox'],[37,'9  Review'],[42,'10  Export']]],['searchFlow',[95,43,38,44,35,48,104].map(i=>[i,nameOf(i)])]])for(const [i,label] of items)el(id).append(button(i,label))
+for(const g of [...new Set(files.map(f=>f.group))].sort())el('filter').add(new Option(g,g))
+function show(i){
+const box=el('info');box.replaceChildren();if(i<0){box.textContent='No matching files. Try another term or reset the filters.';return}
+const f=files[i];function add(tag,t){const n=document.createElement(tag);n.textContent=t;box.append(n);return n}
+add('small',f.group);add('h2',f.p);add('p',f.why);const a=add('a','Open project file ↗');a.href='../'+f.p;a.target='_blank';a.rel='noopener'
+function group(title,refs){if(!refs.length)return;add('h3',title);for(const [j,line] of refs)box.append(button(j,nameOf(j)+(line?' · L'+line:'')))}
+group('Imports from',f.imports)
+group('Imported by',files.flatMap((v,j)=>v.imports.filter(([k])=>k===i).map(([,l])=>[j,l])))
+group('Related files',f.r.map(j=>[j]))
+}
+function render(){
+const q=el('q').value.toLowerCase().trim(),g=el('filter').value,list=el('list');list.replaceChildren()
+const ids=files.map((f,i)=>i).filter(i=>(!g||files[i].group===g)&&(files[i].p+' '+files[i].why).toLowerCase().includes(q)).sort((a,b)=>(a<23)-(b<23)||a-b)
+const selected=files.findIndex(f=>f.p===location.hash.slice(1));current=ids.includes(selected)?selected:ids.includes(current)?current:ids[0]??-1
+el('count').textContent=ids.length+' of '+files.length+' files'
+for(const i of ids){const b=button(i),s=document.createElement('span');s.textContent=files[i].p.split('/').slice(0,-1).join('/')||'Project root';b.append(s);if(i===current)b.className='active';list.append(b)}
+show(current);const active=list.querySelector('.active');if(active)list.scrollTop=active.getBoundingClientRect().top-list.getBoundingClientRect().top-60
+}
+el('filter').onchange=el('q').oninput=window.onhashchange=render;el('clear').onclick=()=>{el('filter').value=el('q').value='';render()};render()
+</script></html>
+
